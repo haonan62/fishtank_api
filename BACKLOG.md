@@ -4,13 +4,10 @@ Things to come back to after going live, newest thinking first. Nothing here blo
 
 ## Accounts
 
-- **Switch the live site to Auth0.** Logging in at an OpenID Connect provider is built and off until its settings are there,
-  see `deploy/auth0/`. It is also the answer to forgotten passwords: accounts made in Fishtank have no email address and there
-  is no reset. Do it before real users sign up, their accounts would have to be linked one by one. What is left:
-  - An application for the live address, its settings on the server.
-  - Our own Google client id and secret, and an email provider for password resets, both in Auth0.
-  - Link the live admin with `link-login`, give them the role in Auth0, and update the dates on the privacy page and terms.
-  - Once it runs well: remove passwords, `create-admin`, `set-role` and role editing in the admin users page.
+- **Remove the old password login.** The live site logs in with Google through Auth0 since 2026-12-26, see `deploy/auth0/`.
+  Once that has run well: remove passwords, `create-admin`, `set-role` and role editing in the admin users page,
+  or keep them for running Fishtank without a provider.
+- **Logins with an email address.** Off on the live site until Auth0 has an email provider for password resets.
 - **Remove the Auth0 account with the Fishtank account.** It stays today, the account and privacy pages say so.
 - **Api clients with a provider.** Scripts cannot log in with a password then. Accept the provider's access tokens, checked for
   signature, issuer, audience and expiry. The phone apps need this too.

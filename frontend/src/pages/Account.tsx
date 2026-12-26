@@ -107,7 +107,7 @@ function ChangePassword() {
 function ChangeUsername() {
   const toast = useToast()
   return (
-    <Section title="Username" description="People you share a tank with can see it. You log in with your Google account or email address, not with this name.">
+    <Section title="Username" description="People you share a tank with can see it. You do not log in with this name.">
       <UsernameForm submitLabel="Change username" onDone={() => toast({ tone: 'success', title: 'Your username is saved' })} />
     </Section>
   )
@@ -180,7 +180,7 @@ function DeleteAccount() {
               Cancel
             </Button>
             {loginNeeded ? (
-              <Button onClick={() => leaveToLogIn('login')}>Log in again</Button>
+              <Button onClick={() => leaveToLogIn(true)}>Log in again</Button>
             ) : (
               <Button type="submit" variant="danger" busy={busy}>
                 Remove account

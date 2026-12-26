@@ -148,7 +148,8 @@ class LoginTest(ProviderTestCase):
         self.assertIn('offline_access', fields['scope'])
         self.assertNotIn('prompt', fields)
         self.assertIn('prompt=login', self.start('/auth/start?prompt=login'))
-        self.assertIn('screen_hint=signup', self.start('/auth/start?prompt=signup'))
+        # Auth0 refuses to open its sign up page when people can only log in with Google
+        self.assertNotIn('signup', self.start('/auth/start?prompt=signup'))
 
     def test_a_first_login_makes_a_user_without_showing_who_they_are(self):
         self.assertEqual(self.log_in(path='/auth/start?next=/tanks/abc'), '/tanks/abc?login=new')

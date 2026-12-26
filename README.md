@@ -178,7 +178,7 @@ checked again every five minutes. While the provider is down people stay logged 
 ```
 GET  ip:5000/fishtank_api/auth/options    {"provider": true} when people log in at a provider
 GET  ip:5000/fishtank_api/auth/start      sends the browser to the provider, ?next= is the page to come back to,
-                                          ?prompt=login asks again who is there, ?prompt=signup opens the sign up page
+                                          ?prompt=login asks again who is there
 GET  ip:5000/fishtank_api/auth/callback   where the provider sends the browser back to, sets the same two cookies as a login
 PATCH ip:5000/fishtank_api/auth/me        {"username": ...}, a new user starts with a made up username
 DELETE ip:5000/fishtank_api/auth/me       {}, needs a login in the last 10 minutes instead of the password
