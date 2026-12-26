@@ -1,0 +1,36 @@
+#!/bin/sh
+# Copies the newest backup to a Google Cloud Storage bucket, fishtank-backup.service runs it after each backup.
+# The key can only add files to the bucket, not read, replace or delete them. See README.md in deploy/backup of the project
+set -eu
+umask 077
+
+settings=/etc/fishtank-backup
+. "$settings/settings"
+project=${FISHTANK_PROJECT:-/opt/fishtank}
+
+# its own gcloud settings, so the login of whoever else uses gcloud on this server stays as it is
+CLOUDSDK_CONFIG=$settings/gcloud
+CLOUDSDK_CORE_DISABLE_PROMPTS=1
+export CLOUDSDK_CONFIG CLOUDSDK_CORE_DISABLE_PROMPTS
+
+folder=$(mktemp -d "$settings/upload.XXXXXX")
+trap 'rm -rf "$folder"' EXIT
+
+cd "$project"
+newest=$(docker compose exec -T web sh -c 'ls -1 /app/backups/fishtank-*.db.gz | tail -1')
+[ -n "$newest" ] || { echo 'there is no backup to upload' >&2; exit 1; }
+name=$(basename "$newest")
+docker compose cp "web:$newest" "$folder/$name"
+gzip -t "$folder/$name"
+
+# "gcloud storage cp" wants to read the bucket first, which the key may not, so curl sends the file.
+# It gets the token on stdin, where other users of the server cannot see it. An existing file is never replaced
+gcloud auth activate-service-account --key-file="$settings/key.json" --quiet 2>/dev/null ||
+  { echo 'Google does not accept the key' >&2; exit 1; }
+token=$(gcloud auth print-access-token)
+printf 'Authorization: Bearer %s\n' "$token" |
+  curl --silent --show-error --fail-with-body --retry 3 --max-time 300 --output "$folder/answer" -H @- \
+    -H 'Content-Type: application/gzip' --data-binary "@$folder/$name" \
+    "https://storage.googleapis.com/upload/storage/v1/b/$BACKUP_BUCKET/o?uploadType=media&ifGenerationMatch=0&name=$name" ||
+  { head -c 1000 "$folder/answer" >&2; exit 1; }
+echo "uploaded $name to $BACKUP_BUCKET"
