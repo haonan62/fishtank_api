@@ -19,7 +19,6 @@ log = logging.getLogger(__name__)
 blueprint = Blueprint('login', __name__)
 
 LOGIN_SECONDS = 15 * 60
-PROMPTS = ('login', 'signup')
 
 
 # how people log in, the ui asks before it shows a login
@@ -67,10 +66,9 @@ def start():
     page = safe_page(request.args.get('next'))
     if provider is None:
         return answer(page)
-    prompt = request.args.get('prompt')
     state, nonce, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(32), secrets.token_urlsafe(64)
     try:
-        url = provider.login_url(state, nonce, verifier, prompt if prompt in PROMPTS else None)
+        url = provider.login_url(state, nonce, verifier, ask_again=request.args.get('prompt') == 'login')
     except ProviderUnavailable as e:
         log.warning('login could not start: %s', e)
         return answer(back_to(page, 'unavailable'))

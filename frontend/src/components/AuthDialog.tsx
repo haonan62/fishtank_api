@@ -180,9 +180,9 @@ export function AuthDialog() {
         <p className="mb-4 text-sm text-muted">
           {mode === 'login'
             ? 'You log in on a separate page and come back here right after.'
-            : 'Use your Google account, or an email address and a password. You do that on a separate page and come back here right after.'}
+            : 'You sign up on a separate page, for example with your Google account, and come back here right after.'}
         </p>
-        <Button className="w-full" onClick={() => leaveToLogIn(mode === 'login' ? undefined : 'signup')}>
+        <Button className="w-full" onClick={() => leaveToLogIn()}>
           Continue
         </Button>
         {mode === 'register' && (

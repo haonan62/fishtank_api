@@ -1,5 +1,5 @@
 # Sets up an Auth0 tenant for Fishtank with the Auth0 cli, run "auth0 login" first, then from the project root:
-# python3 deploy/auth0/setup.py <name> <address> <env file>
+# python3 deploy/auth0/setup.py <name> <address> <env file> [--email]
 # e.g. python3 deploy/auth0/setup.py development http://localhost:5050 .env
 # It makes one application for this address and the Action that adds roles, and writes the settings to the env file.
 # Running it again updates both, and leaves an env file that exists alone
@@ -51,10 +51,11 @@ def set_up_application(name, address):
     return auth0('post', 'clients', settings)
 
 
-# people log in with an email address and password, or with Google
-def set_up_connections(client_id):
+# people log in with Google, and with --email with an email address and password too. Never turns one off
+def set_up_connections(client_id, with_email):
+    wanted = ['google-oauth2'] + (['Username-Password-Authentication'] if with_email else [])
     for connection in auth0('get', 'connections'):
-        if connection['name'] in ('Username-Password-Authentication', 'google-oauth2'):
+        if connection['name'] in wanted:
             auth0('patch', 'connections/{}/clients'.format(connection['id']), [{'client_id': client_id, 'status': True}])
             print('  logins with {}'.format(connection['name']))
 
@@ -114,12 +115,13 @@ def write_settings(path, address, client):
 
 
 def main():
-    if len(sys.argv) != 4:
-        sys.exit('Usage: python3 deploy/auth0/setup.py <name> <address> <env file>')
-    name, address, env_file = 'Fishtank ({})'.format(sys.argv[1]), sys.argv[2].rstrip('/'), sys.argv[3]
+    arguments = [argument for argument in sys.argv[1:] if argument != '--email']
+    if len(arguments) != 3:
+        sys.exit('Usage: python3 deploy/auth0/setup.py <name> <address> <env file> [--email]')
+    name, address, env_file = 'Fishtank ({})'.format(arguments[0]), arguments[1].rstrip('/'), arguments[2]
     client = set_up_application(name, address)
     print('application {} {}'.format(name, client['client_id']))
-    set_up_connections(client['client_id'])
+    set_up_connections(client['client_id'], '--email' in sys.argv)
     set_up_roles()
     print('the Action "{}" adds the roles'.format(ACTION))
     write_settings(env_file, address, client)

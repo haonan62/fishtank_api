@@ -4,10 +4,10 @@ import { loginAddress, loginOutcome } from './providerLogin'
 
 describe('loginAddress', () => {
   it('keeps the whole page to come back to', () => {
-    const address = new URL(loginAddress('/fish?q=neon&size=3', 'signup'), 'https://example.org')
+    const address = new URL(loginAddress('/fish?q=neon&size=3', true), 'https://example.org')
     expect(address.pathname).toBe('/fishtank_api/auth/start')
     expect(address.searchParams.get('next')).toBe('/fish?q=neon&size=3')
-    expect(address.searchParams.get('prompt')).toBe('signup')
+    expect(address.searchParams.get('prompt')).toBe('login')
   })
 })
 

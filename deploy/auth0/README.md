@@ -1,6 +1,6 @@
 # Auth0 for Fishtank
 
-People log in at [Auth0](https://auth0.com), with Google or an email address and password. Auth0 knows who they are and which
+People log in at [Auth0](https://auth0.com), with Google, or also with an email address and password. Auth0 knows who they are and which
 roles they have, Fishtank decides what a role may do. Without the settings below Fishtank keeps its own usernames and passwords.
 
 ## Setting up a tenant
@@ -11,7 +11,8 @@ Needs the [Auth0 cli](https://github.com/auth0/auth0-cli), logged in with `auth0
 python3 deploy/auth0/setup.py development http://localhost:5050 .env
 ```
 
-It makes an application for that address, turns on both kinds of login for it, installs the Action in `add-roles.js`,
+It makes an application for that address, turns on logins with Google for it (and with an email
+address and password when `--email` is added), installs the Action in `add-roles.js`,
 and writes the settings to `.env`, which is not committed. Use another name, address and file for the live site.
 Start Fishtank with them:
 
@@ -51,5 +52,5 @@ flask --app fishtank link-login <username> "<user id>"
 ## Before the live site uses it
 
 - Google logins use Auth0's shared test keys until the tenant has its own Google client id and secret.
-- Auth0's own email service is for testing only, password resets need an email provider.
+- Logins with an email address need an email provider for password resets, Auth0's own is for testing only.
 - Scripts can no longer get a token with a username and password, the api has no login for them yet.

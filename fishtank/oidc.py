@@ -67,16 +67,14 @@ class Provider:
                    environ.get('FISHTANK_OIDC_ROLES_CLAIM') or 'roles',
                    environ.get('FISHTANK_OIDC_ADMIN_ROLE') or 'fishtank-admin')
 
-    # where to send the browser to log in. prompt is None, "login" to ask again who is there, or "signup"
-    def login_url(self, state, nonce, verifier, prompt=None):
+    # where to send the browser to log in. ask_again makes them prove who they are, even when
+    # the provider still knows them. A new user makes their account on the same page
+    def login_url(self, state, nonce, verifier, ask_again=False):
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
         fields = {'client_id': self.client_id, 'redirect_uri': self.callback_url, 'response_type': 'code', 'scope': SCOPES,
                   'state': state, 'nonce': nonce, 'code_challenge': challenge, 'code_challenge_method': 'S256'}
-        if prompt == 'login':
+        if ask_again:
             fields['prompt'] = 'login'
-        elif prompt == 'signup':
-            # Auth0 opens its sign up page, other providers ignore it
-            fields['screen_hint'] = 'signup'
         return '{}?{}'.format(self._endpoint('authorization_endpoint'), urllib.parse.urlencode(fields))
 
     # where to send the browser to log out of the provider too, None when it has no such page

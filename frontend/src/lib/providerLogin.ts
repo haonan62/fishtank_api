@@ -3,15 +3,15 @@
 const OUTCOMES = ['ok', 'new', 'cancelled', 'failed', 'unavailable'] as const
 export type LoginOutcome = (typeof OUTCOMES)[number]
 
-// page is the path and query to come back to. prompt "login" asks again who is there, "signup" opens the sign up page
-export function loginAddress(page: string, prompt?: 'login' | 'signup') {
+// page is the path and query to come back to. askAgain makes them prove who they are
+export function loginAddress(page: string, askAgain = false) {
   const params = new URLSearchParams({ next: page })
-  if (prompt) params.set('prompt', prompt)
+  if (askAgain) params.set('prompt', 'login')
   return `/fishtank_api/auth/start?${params}`
 }
 
-export function leaveToLogIn(prompt?: 'login' | 'signup') {
-  window.location.assign(loginAddress(window.location.pathname + window.location.search, prompt))
+export function leaveToLogIn(askAgain = false) {
+  window.location.assign(loginAddress(window.location.pathname + window.location.search, askAgain))
 }
 
 // how the login went, null when the page was not opened by one

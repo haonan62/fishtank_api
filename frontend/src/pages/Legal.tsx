@@ -27,7 +27,7 @@ function Contact() {
 export function Privacy() {
   const { provider } = useAuth()
   return (
-    <Page title="Privacy" updated="9 November 2026">
+    <Page title="Privacy" updated="26 December 2026">
       <p>Fishtank is a non-commercial hobby project. It keeps as little about you as it can, shows no ads, uses no analytics and sells nothing.</p>
 
       <h2>What is kept</h2>
@@ -37,7 +37,7 @@ export function Privacy() {
         </li>
         {provider && (
           <li>
-            <strong className="font-medium">Your login</strong> is handled by Auth0, a login service by Okta. It keeps your email address, your password in protected form if you chose one, your name and picture if you use Google, and when and from where you logged in. Fishtank does not store your email address, name or picture.
+            <strong className="font-medium">Your login</strong> is handled by Auth0, a login service by Okta. It keeps your email address, your name and picture from Google, and when and from where you logged in. Fishtank does not store your email address, name or picture.
           </li>
         )}
         <li>
@@ -75,7 +75,7 @@ export function Privacy() {
 export function Terms() {
   const { provider } = useAuth()
   return (
-    <Page title="Terms" updated="7 November 2026">
+    <Page title="Terms" updated="26 December 2026">
       <p>Fishtank is a free, non-commercial hobby project. By using it you accept these terms.</p>
 
       <h2>A guide, not advice</h2>
