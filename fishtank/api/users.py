@@ -1,6 +1,7 @@
 from flask import Blueprint, g
 
-from fishtank.api.common import ApiError, admin_required, json_body, reject_unknown_fields, success
+from fishtank.api.common import (ApiError, admin_required, json_body, refuse_with_provider, reject_unknown_fields,
+                                 success)
 from fishtank.db import database
 from fishtank.models.review import AuditEvent
 from fishtank.models.user import ROLE_ADMIN, ROLES, User
@@ -45,6 +46,7 @@ def list_users():
 @blueprint.route('/users/<int:user_id>', methods=['PATCH'])
 @admin_required
 def update_user(user_id):
+    refuse_with_provider('Roles are given')
     payload = json_body()
     reject_unknown_fields(payload, {'role'})
     if payload.get('role') not in ROLES:

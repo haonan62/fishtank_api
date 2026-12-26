@@ -8,7 +8,7 @@ import { useToast } from '../../components/Toasts'
 import { Badge, Button, ConfirmDialog, ErrorNotice, LoadingBlock } from '../../components/ui'
 
 export function AdminUsers() {
-  const { user: me } = useAuth()
+  const { user: me, provider } = useAuth()
   const toast = useToast()
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
@@ -59,7 +59,7 @@ export function AdminUsers() {
         <h1 className="font-display text-3xl">Users</h1>
         <p className="mt-1 text-sm text-muted">
           {users.length} {users.length === 1 ? 'user' : 'users'}, {admins} {admins === 1 ? 'admin' : 'admins'}. Admins manage the fish
-          catalogue and the roles of others. There is always at least one admin.
+          catalogue{provider ? '. Roles are given at the login provider and count here within five minutes.' : ' and the roles of others. There is always at least one admin.'}
         </p>
       </header>
       <div className="mb-4 max-w-sm">
@@ -90,15 +90,17 @@ export function AdminUsers() {
                     <td className="px-4 py-3">{user.role === 'admin' ? <Badge tone="brand">Admin</Badge> : <Badge>User</Badge>}</td>
                     <td className="px-4 py-3 text-muted">{new Date(user.created_at).toLocaleDateString()}</td>
                     <td className="px-4 py-3 text-right">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={lastAdmin}
-                        title={lastAdmin ? 'The last admin cannot become a user' : undefined}
-                        onClick={() => setChanging({ user, role: user.role === 'admin' ? 'user' : 'admin' })}
-                      >
-                        {user.role === 'admin' ? 'Make user' : 'Make admin'}
-                      </Button>
+                      {!provider && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={lastAdmin}
+                          title={lastAdmin ? 'The last admin cannot become a user' : undefined}
+                          onClick={() => setChanging({ user, role: user.role === 'admin' ? 'user' : 'admin' })}
+                        >
+                          {user.role === 'admin' ? 'Make user' : 'Make admin'}
+                        </Button>
+                      )}
                     </td>
                   </tr>
                 )

@@ -1,25 +1,43 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router'
 
 import { ApiError, api } from '../api/client'
 import type { Fishtank } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { leaveToLogIn, loginOutcome } from '../lib/providerLogin'
 import { tankTitle } from '../lib/useMyTanks'
 import { forgetVisitorTank, visitorTankKeys } from '../lib/visitorTanks'
 import { useToast } from './Toasts'
 import { Button, Modal, TextField } from './ui'
+import { USERNAME_PATTERN, UsernameForm } from './UsernameForm'
 
-const USERNAME_PATTERN = /^[A-Za-z0-9_.-]{3,32}$/
+function TermsNote({ onLeave }: { onLeave: () => void }) {
+  return (
+    <p className="text-center text-xs text-muted">
+      By creating an account you accept the{' '}
+      <Link to="/terms" onClick={onLeave} className="underline hover:text-ink">
+        terms
+      </Link>{' '}
+      and{' '}
+      <Link to="/privacy" onClick={onLeave} className="underline hover:text-ink">
+        privacy notice
+      </Link>
+      .
+    </p>
+  )
+}
 
 // Log in or sign up without leaving the page, then offer to keep the tanks built as a visitor
 export function AuthDialog() {
-  const { dialog, closeDialog, openDialog, login, register } = useAuth()
+  const { user, ready, provider, dialog, closeDialog, openDialog, login, register } = useAuth()
+  const [params, setParams] = useSearchParams()
   const toast = useToast()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<{ username?: string; password?: string; form?: string }>({})
   const [busy, setBusy] = useState(false)
   const [visitorTanks, setVisitorTanks] = useState<Fishtank[] | null>(null)
+  const [choosingUsername, setChoosingUsername] = useState(false)
 
   const mode = dialog?.mode ?? 'login'
   useEffect(() => {
@@ -84,6 +102,50 @@ export function AuthDialog() {
     window.dispatchEvent(new Event('fishtank:tanks-changed'))
   }
 
+  // back from the login provider, the address says how it went
+  const outcome = loginOutcome(params)
+  const handled = useRef(false)
+  useEffect(() => {
+    if (!outcome || !ready || handled.current) return
+    handled.current = true
+    setParams(
+      (current) => {
+        current.delete('login')
+        return current
+      },
+      { replace: true },
+    )
+    if (outcome === 'failed') toast({ tone: 'danger', title: 'You are not logged in', detail: 'Something went wrong, please try again.' })
+    if (outcome === 'unavailable') {
+      toast({ tone: 'danger', title: 'Logging in does not work right now', detail: 'Please try again later. Everything a visitor can do still works.' })
+    }
+    // an address someone typed or shared says nothing about this browser
+    if (!user) return
+    if (outcome === 'new') setChoosingUsername(true)
+    if (outcome === 'ok') {
+      toast({ tone: 'success', title: `Welcome back, ${user.username}` })
+      void offerToKeepTanks()
+    }
+  }, [outcome, ready, user]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (choosingUsername && user) {
+    const done = () => {
+      setChoosingUsername(false)
+      void offerToKeepTanks()
+    }
+    return (
+      <Modal open onClose={done} title="Welcome to Fishtank">
+        <p className="mb-4 text-sm text-muted">
+          Choose your username. People you share a tank with can see it, so it does not have to be your real name. You can change it later.
+        </p>
+        <UsernameForm submitLabel="Continue" onDone={done} />
+        <div className="mt-4">
+          <TermsNote onLeave={() => setChoosingUsername(false)} />
+        </div>
+      </Modal>
+    )
+  }
+
   if (visitorTanks) {
     return (
       <Modal open onClose={() => { setVisitorTanks(null); closeDialog() }} title="Keep the tanks you built?">
@@ -107,6 +169,27 @@ export function AuthDialog() {
             Keep {visitorTanks.length === 1 ? 'it' : 'them'}
           </Button>
         </div>
+      </Modal>
+    )
+  }
+
+  if (provider) {
+    return (
+      <Modal open={dialog !== null} onClose={closeDialog} title={mode === 'login' ? 'Log in' : 'Create your account'}>
+        {dialog?.reason && <p className="mb-4 rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand-strong">{dialog.reason}</p>}
+        <p className="mb-4 text-sm text-muted">
+          {mode === 'login'
+            ? 'You log in on a separate page and come back here right after.'
+            : 'Use your Google account, or an email address and a password. You do that on a separate page and come back here right after.'}
+        </p>
+        <Button className="w-full" onClick={() => leaveToLogIn(mode === 'login' ? undefined : 'signup')}>
+          Continue
+        </Button>
+        {mode === 'register' && (
+          <div className="mt-4">
+            <TermsNote onLeave={closeDialog} />
+          </div>
+        )}
       </Modal>
     )
   }
@@ -143,17 +226,7 @@ export function AuthDialog() {
           {mode === 'login' ? 'Log in' : 'Create account'}
         </Button>
         {mode === 'register' && (
-          <p className="text-center text-xs text-muted">
-            By creating an account you accept the{' '}
-            <Link to="/terms" onClick={closeDialog} className="underline hover:text-ink">
-              terms
-            </Link>{' '}
-            and{' '}
-            <Link to="/privacy" onClick={closeDialog} className="underline hover:text-ink">
-              privacy notice
-            </Link>
-            .
-          </p>
+          <TermsNote onLeave={closeDialog} />
         )}
       </form>
       <p className="mt-4 text-center text-sm text-muted">

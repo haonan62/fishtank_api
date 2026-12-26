@@ -11,3 +11,7 @@ backups/
 .vscode/
 .idea/
 *.egg-info/
+
+# Secrets
+.env
+.env.*

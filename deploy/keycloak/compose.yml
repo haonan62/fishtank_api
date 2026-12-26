@@ -1,0 +1,61 @@
+# Keycloak with little memory, for local use and a small server. Only this machine reaches it
+# Secrets come from .env next to this file, see README.md
+name: keycloak
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    command: postgres -c shared_buffers=16MB -c max_connections=15 -c work_mem=1MB -c maintenance_work_mem=16MB -c max_parallel_workers=0 -c autovacuum_max_workers=1 -c jit=off
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+    volumes:
+      - keycloak-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "keycloak"]
+      interval: 30s
+      start_period: 60s
+      start_interval: 2s
+    mem_limit: 96m
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+  keycloak:
+    build: .
+    image: fishtank-keycloak:latest
+    restart: "on-failure:3"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      KC_DB_URL: jdbc:postgresql://db/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      KC_DB_POOL_MIN_SIZE: "1"
+      KC_DB_POOL_MAX_SIZE: "5"
+      KC_HTTP_POOL_MAX_THREADS: "8"
+      KC_HOSTNAME: ${KEYCLOAK_URL:?}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      FISHTANK_URL: ${FISHTANK_URL:?}
+      FISHTANK_CLIENT_SECRET: ${FISHTANK_CLIENT_SECRET:?}
+      JAVA_OPTS_KC_HEAP: -Xms64m -Xmx${KEYCLOAK_HEAP:-96m}
+      JAVA_OPTS_APPEND: -XX:-UseG1GC -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=48m -Xss512k -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20
+      # fewer malloc arenas, java otherwise keeps tens of MB in them
+      MALLOC_ARENA_MAX: "2"
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8081}:8080"
+      - "127.0.0.1:${KEYCLOAK_HEALTH_PORT:-9001}:9000"
+    mem_limit: ${KEYCLOAK_MEMORY:-384m}
+    memswap_limit: ${KEYCLOAK_MEMORY_AND_SWAP:-640m}
+    # Fishtank is the live site, it goes first when the processor is busy, and Keycloak goes first when memory runs out
+    cpu_shares: 256
+    oom_score_adj: 500
+    logging: *logging
+volumes:
+  keycloak-db:

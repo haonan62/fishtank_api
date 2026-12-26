@@ -98,7 +98,7 @@ class SchemaTest(unittest.TestCase):
         connection.commit()
         connection.close()
         target = os.path.join(directory, 'target.db')
-        self.assertEqual(migrations.migrate(legacy, target), 9)
+        self.assertEqual(migrations.migrate(legacy, target), migrations.LATEST_VERSION)
         connection = sqlite3.connect(target)
         self.addCleanup(connection.close)
         connection.execute('PRAGMA foreign_keys = ON')

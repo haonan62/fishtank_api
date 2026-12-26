@@ -146,14 +146,23 @@ export const api = {
     request<LoginAnswer>('POST', '/auth/register', { username, password }),
   login: (username: string, password: string) =>
     request<LoginAnswer>('POST', '/auth/login', { username, password }),
-  logout: () => request<unknown>('POST', '/auth/logout'),
+  // logout_url is where the browser logs out of the login provider too
+  logout: () => request<{ logout_url: string | null }>('POST', '/auth/logout').then((answer) => answer.logout_url),
+  // whether people log in at a login provider, e.g. with Google, instead of with a password kept by Fishtank
+  usesLoginProvider: () => request<{ provider: boolean }>('GET', '/auth/options').then((answer) => answer.provider),
   me: () => request<{ user: User }>('GET', '/auth/me').then((answer) => answer.user),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<{ user: User }>('POST', '/auth/password', {
       current_password: currentPassword,
       new_password: newPassword,
     }).then((answer) => answer.user),
-  deleteAccount: (password: string) => request<unknown>('DELETE', '/auth/me', { password }),
+  changeUsername: (username: string) =>
+    request<{ user: User }>('PATCH', '/auth/me', { username }).then((answer) => answer.user),
+  // with a login provider there is no password to confirm with
+  deleteAccount: (password?: string) =>
+    request<{ logout_url: string | null }>('DELETE', '/auth/me', password === undefined ? {} : { password }).then(
+      (answer) => answer.logout_url,
+    ),
 
   listFish: (includeRetired = false) =>
     request<{ fish: Fish[] }>('GET', includeRetired ? '/fish?include_retired=true' : '/fish').then(

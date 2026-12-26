@@ -8,7 +8,7 @@ import sys
 # so migrating an up to date database just copies it
 # Usage: python -m fishtank.migrations data/fish.db data/fish_migrated.db
 
-LATEST_VERSION = 9
+LATEST_VERSION = 10
 
 FISH_COLUMNS = ['scientific_name', 'common_name', 'family_name', 'size_min', 'size_max', 'ph_min', 'ph_max',
                 'water_hardness_min', 'water_hardness_max', 'temperature_min', 'temperature_max', 'reproduce_method',
@@ -241,9 +241,18 @@ def upgrade_to_version_9(connection):
     connection.execute('CREATE INDEX audit_event_fish_id ON audit_event(fish_id)')
 
 
+# Version 10: logging in at an OpenID Connect provider. A user is found by the provider's id for them, a login keeps the
+# provider's refresh token (encrypted) and when to ask the provider about the user again
+def upgrade_to_version_10(connection):
+    connection.execute('ALTER TABLE user ADD COLUMN oidc_subject text')
+    connection.execute('CREATE UNIQUE INDEX user_oidc_subject ON user(oidc_subject)')
+    connection.execute('ALTER TABLE auth_token ADD COLUMN refresh_token text')
+    connection.execute('ALTER TABLE auth_token ADD COLUMN next_check_at datetime')
+
+
 UPGRADE_STEPS = {1: upgrade_to_version_1, 2: upgrade_to_version_2, 3: upgrade_to_version_3, 4: upgrade_to_version_4,
                  5: upgrade_to_version_5, 6: upgrade_to_version_6, 7: upgrade_to_version_7, 8: upgrade_to_version_8,
-                 9: upgrade_to_version_9}
+                 9: upgrade_to_version_9, 10: upgrade_to_version_10}
 
 
 def migrate(source_path, target_path):

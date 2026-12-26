@@ -10,10 +10,16 @@ from fishtank.models.user import ROLE_ADMIN, ROLES, User
 
 # "flask --app fishtank create-admin <username>" makes the first admin, admins can then promote other users
 def register_commands(app):
+    def refuse_with_provider():
+        if app.config['FISHTANK_OIDC'] is not None:
+            raise click.ClickException('A login provider is set, give the user the role "{}" there'.format(
+                app.config['FISHTANK_OIDC'].admin_role))
+
     @app.cli.command('create-admin')
     @click.argument('username')
     @click.password_option()
     def create_admin(username, password):
+        refuse_with_provider()
         problem = check_new_credentials(username, password)
         if problem is not None:
             raise click.ClickException(problem[1])
@@ -26,6 +32,7 @@ def register_commands(app):
     @click.argument('username')
     @click.argument('role', type=click.Choice(ROLES))
     def set_role(username, role):
+        refuse_with_provider()
         user = User.get_or_none(User.username == username)
         if user is None:
             raise click.ClickException('no such user: {}'.format(username))
@@ -34,6 +41,21 @@ def register_commands(app):
         except LastAdminError as e:
             raise click.ClickException(str(e))
         click.echo('{} is now {}'.format(user.username, role))
+
+    # An account made before there was a login provider keeps its tanks when it is linked to the same person there
+    @app.cli.command('link-login')
+    @click.argument('username')
+    @click.argument('subject')
+    def link_login(username, subject):
+        user = User.get_or_none(User.username == username)
+        if user is None:
+            raise click.ClickException('no such user: {}'.format(username))
+        other = User.get_or_none(User.oidc_subject == subject)
+        if other is not None and other != user:
+            raise click.ClickException('{} is already linked to {}'.format(subject, other.username))
+        user.oidc_subject = subject
+        user.save(only=[User.oidc_subject])
+        click.echo('{} now logs in as {}'.format(user.username, subject))
 
     # meant to run weekly from cron, see README.md
     @app.cli.command('backup')

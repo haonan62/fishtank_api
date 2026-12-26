@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { api, hasSession, setLoginExpiredHandler } from '../api/client'
 import type { User } from '../api/types'
+import { leaveToLogIn } from '../lib/providerLogin'
 
 export type AuthDialog = { mode: 'login' | 'register'; reason?: string } | null
 
@@ -9,6 +10,8 @@ interface AuthState {
   user: User | null
   // false until the login cookie is checked, so pages do not flash the logged out state
   ready: boolean
+  // people log in at a login provider, Fishtank keeps no passwords
+  provider: boolean
   dialog: AuthDialog
   openDialog: (mode: 'login' | 'register', reason?: string) => void
   closeDialog: () => void
@@ -16,7 +19,8 @@ interface AuthState {
   register: (username: string, password: string) => Promise<User>
   logout: () => Promise<void>
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>
-  deleteAccount: (password: string) => Promise<void>
+  changeUsername: (username: string) => Promise<void>
+  deleteAccount: (password?: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -24,6 +28,7 @@ const AuthContext = createContext<AuthState | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [ready, setReady] = useState(false)
+  const [provider, setProvider] = useState(false)
   const [dialog, setDialog] = useState<AuthDialog>(null)
 
   useEffect(() => {
@@ -31,15 +36,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null)
       setDialog({ mode: 'login', reason: 'Your login has expired, please log in again.' })
     })
-    if (!hasSession()) {
-      setReady(true)
-      return () => setLoginExpiredHandler(null)
-    }
-    api
-      .me()
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setReady(true))
+    const askProvider = api.usesLoginProvider().then(setProvider).catch(() => {})
+    const askUser = hasSession()
+      ? api
+          .me()
+          .then(setUser)
+          .catch(() => setUser(null))
+      : null
+    Promise.all([askProvider, askUser]).then(() => setReady(true))
     return () => setLoginExpiredHandler(null)
   }, [])
 
@@ -57,7 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
-      await api.logout()
+      const logoutUrl = await api.logout()
+      if (logoutUrl) window.location.assign(logoutUrl)
     } finally {
       setUser(null)
     }
@@ -68,8 +73,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await api.changePassword(currentPassword, newPassword))
   }, [])
 
-  const deleteAccount = useCallback(async (password: string) => {
-    await api.deleteAccount(password)
+  const changeUsername = useCallback(async (username: string) => {
+    setUser(await api.changeUsername(username))
+  }, [])
+
+  const deleteAccount = useCallback(async (password?: string) => {
+    const logoutUrl = await api.deleteAccount(password)
+    if (logoutUrl) window.location.assign(logoutUrl)
     setUser(null)
   }, [])
 
@@ -77,16 +87,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       ready,
+      provider,
       dialog,
-      openDialog: (mode, reason) => setDialog({ mode, reason }),
+      openDialog: (mode, reason) => {
+        // the provider's page asks everything, unless there is something to say first
+        if (provider && mode === 'login' && !reason) leaveToLogIn()
+        else setDialog({ mode, reason })
+      },
       closeDialog: () => setDialog(null),
       login,
       register,
       logout,
       changePassword,
+      changeUsername,
       deleteAccount,
     }),
-    [user, ready, dialog, login, register, logout, changePassword, deleteAccount],
+    [user, ready, provider, dialog, login, register, logout, changePassword, changeUsername, deleteAccount],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -7,6 +7,10 @@ services:
     environment:
       # nginx sits in front of the app, see deploy/nginx.conf
       FISHTANK_PROXIES: "1"
+    env_file:
+      # the login provider, see deploy/auth0/README.md, without it Fishtank keeps its own usernames and passwords
+      - path: .env
+        required: false
     ports:
       # only nginx on this machine reaches the app, the login cookie needs its https
       - "127.0.0.1:5000:5000"

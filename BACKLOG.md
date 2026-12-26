@@ -4,27 +4,18 @@ Things to come back to after going live, newest thinking first. Nothing here blo
 
 ## Accounts
 
-- **Move authentication to Keycloak**, on its own larger VM (Keycloak idles at about 1 GB, plus its Postgres).
-  This is also the plan for forgotten passwords: accounts have no email address and there is no reset, not even
-  by an admin, so until then a lost password means a lost account. The terms say so. The plan:
-  - Fishtank speaks only standard OIDC, so the provider can change. Keycloak brokers Google and other providers.
-  - Flask does the login (authorization code with PKCE) and keeps its HttpOnly session cookie and csrf check,
-    the browser never holds a token. It keeps the refresh token encrypted and renews every few minutes,
-    so a role removed in Keycloak ends within minutes.
-  - Authorization stays in Fishtank: it reads a role such as `fishtank-admin` from the token (the claim is a setting).
-    API clients send Keycloak access tokens, checked for signature, issuer, audience (needs an audience mapper) and expiry.
-  - The `user` table stays, tanks, suggestions and the audit log point to it. It gains the provider's subject, loses
-    the password. A new user picks a username when the provider's is an email, shared tanks show the owner's name.
-  - Without a provider configured the app runs for visitors only, so the quick start keeps working.
-  - Catalogue and visitor tanks keep working when Keycloak is down, `/readyz` does not depend on it.
-  - Keycloak's database needs its own backups, losing it loses every user's link to their tanks.
-  - Do it before real users sign up: their accounts have no email to match on, and Keycloak cannot read
-    Werkzeug's password hashes.
-  - Steps: a realm committed as config (client, role, mappers, brute force protection, Google), then the backend
-    behind a setting, then the ui (login redirect, username step, account page), then the switch (roles from the token,
-    removing passwords, `create-admin`, `set-role` and role editing in the admin users page), then deploying it.
-  - Sessions, roles and the login dialog are the parts that change (`fishtank/api/auth.py`, `fishtank/api/common.py`,
-    `fishtank/models/user.py`, `frontend/src/auth/`, `frontend/src/components/AuthDialog.tsx`).
+- **Switch the live site to Auth0.** Logging in at an OpenID Connect provider is built and off until its settings are there,
+  see `deploy/auth0/`. It is also the answer to forgotten passwords: accounts made in Fishtank have no email address and there
+  is no reset. Do it before real users sign up, their accounts would have to be linked one by one. What is left:
+  - An application for the live address, its settings on the server.
+  - Our own Google client id and secret, and an email provider for password resets, both in Auth0.
+  - Link the live admin with `link-login`, give them the role in Auth0, and update the dates on the privacy page and terms.
+  - Once it runs well: remove passwords, `create-admin`, `set-role` and role editing in the admin users page.
+- **Remove the Auth0 account with the Fishtank account.** It stays today, the account and privacy pages say so.
+- **Api clients with a provider.** Scripts cannot log in with a password then. Accept the provider's access tokens, checked for
+  signature, issuer, audience and expiry. The phone apps need this too.
+- **Keycloak is the way out** if Auth0's free plan changes. A tested realm is in `deploy/keycloak/`, Fishtank itself was not
+  run against it yet. It needs a server with 2 GB or more, it does not fit next to Fishtank on 1 GB (tried 2026-12-26).
 
 ## Mobile apps
 
@@ -43,8 +34,8 @@ website (App Store guideline 4.2), React Native (Expo) is the fallback, it reuse
   Offline tanks would need the compatibility rules ported from `fishtank/simulation/` to TypeScript.
 - **Store listing:** icons and splash screens, screenshots, Apple's privacy labels and Google's data safety form,
   and the privacy page updated. The apps stay free, without ads or purchases, for the non-commercial picture licences.
-- **With Keycloak:** the app logs in through the system browser (authorization code with PKCE). Offering Google
-  login in the iOS app likely means offering Sign in with Apple too (guideline 4.8), Keycloak can broker it.
+- **Logging in:** the app logs in through the system browser (authorization code with PKCE). Offering Google
+  login in the iOS app likely means offering Sign in with Apple too (guideline 4.8), Auth0 can offer it.
 
 ## Catalogue
 
