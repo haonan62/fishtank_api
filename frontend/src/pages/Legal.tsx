@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { useAuth } from '../auth/AuthContext'
+
 const CONTACT = 'https://github.com/haonan62/fishtank_api/issues'
 
 function Page({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
@@ -23,6 +25,7 @@ function Contact() {
 }
 
 export function Privacy() {
+  const { provider } = useAuth()
   return (
     <Page title="Privacy" updated="9 November 2026">
       <p>Fishtank is a non-commercial hobby project. It keeps as little about you as it can, shows no ads, uses no analytics and sells nothing.</p>
@@ -30,8 +33,13 @@ export function Privacy() {
       <h2>What is kept</h2>
       <ul>
         <li>
-          <strong className="font-medium">Your account</strong>, if you make one: your username and a hash of your password. No email address is asked for.
+          <strong className="font-medium">Your account</strong>, if you make one: {provider ? 'your username and an identifier from the login service.' : 'your username and a hash of your password. No email address is asked for.'}
         </li>
+        {provider && (
+          <li>
+            <strong className="font-medium">Your login</strong> is handled by Auth0, a login service by Okta. It keeps your email address, your password in protected form if you chose one, your name and picture if you use Google, and when and from where you logged in. Fishtank does not store your email address, name or picture.
+          </li>
+        )}
         <li>
           <strong className="font-medium">Your tanks.</strong> A visitor's tank is removed 24 hours after its last change, a tank in an account stays until you remove it. Anyone with a share link can see that tank until you stop sharing it.
         </li>
@@ -58,13 +66,14 @@ export function Privacy() {
 
       <h2>Your choices</h2>
       <p>
-        You can remove your tanks and your whole account yourself, on your account page. For anything else, <Contact />. Please do not put personal details in the issue.
+        You can remove your tanks and your whole account yourself, on your account page.{provider && ' What Auth0 keeps about you stays until you ask for its removal.'} For anything else, <Contact />. Please do not put personal details in the issue.
       </p>
     </Page>
   )
 }
 
 export function Terms() {
+  const { provider } = useAuth()
   return (
     <Page title="Terms" updated="7 November 2026">
       <p>Fishtank is a free, non-commercial hobby project. By using it you accept these terms.</p>
@@ -76,7 +85,11 @@ export function Terms() {
 
       <h2>Your account</h2>
       <ul>
-        <li>Keep your password safe. There is no password reset yet, so a lost password can mean a lost account.</li>
+        <li>
+          {provider
+            ? 'Keep the account you log in with safe, whoever can use it can use your Fishtank account.'
+            : 'Keep your password safe. There is no password reset yet, so a lost password can mean a lost account.'}
+        </li>
         <li>Do not attack, overload or scrape the site, or use it to harm others.</li>
         <li>Suggestions you send may be used in the catalogue, please only send what you know to be true. Accounts that misuse the site can be removed.</li>
       </ul>

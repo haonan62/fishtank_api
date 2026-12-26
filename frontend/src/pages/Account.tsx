@@ -5,6 +5,8 @@ import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { useToast } from '../components/Toasts'
 import { Button, EmptyState, LoadingBlock, Modal, TextField } from '../components/ui'
+import { UsernameForm } from '../components/UsernameForm'
+import { leaveToLogIn } from '../lib/providerLogin'
 import { timeAgo } from '../lib/time'
 
 type Errors = Record<string, string | undefined>
@@ -102,14 +104,24 @@ function ChangePassword() {
   )
 }
 
+function ChangeUsername() {
+  const toast = useToast()
+  return (
+    <Section title="Username" description="People you share a tank with can see it. You log in with your Google account or email address, not with this name.">
+      <UsernameForm submitLabel="Change username" onDone={() => toast({ tone: 'success', title: 'Your username is saved' })} />
+    </Section>
+  )
+}
+
 function DeleteAccount() {
-  const { user, deleteAccount } = useAuth()
+  const { user, provider, deleteAccount } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
+  const [loginNeeded, setLoginNeeded] = useState(false)
 
   const close = () => {
     setOpen(false)
@@ -119,17 +131,18 @@ function DeleteAccount() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (!password) {
+    if (!provider && !password) {
       setErrors({ password: 'Enter your password to confirm' })
       return
     }
     setBusy(true)
     try {
-      await deleteAccount(password)
+      await deleteAccount(provider ? undefined : password)
       toast({ tone: 'info', title: 'Your account is removed', detail: 'Thanks for keeping fish with us.' })
       navigate('/')
     } catch (reason) {
-      setErrors(errorsFrom(reason, { password: 'password' }))
+      if (reason instanceof ApiError && reason.field === 'login') setLoginNeeded(true)
+      else setErrors(errorsFrom(reason, { password: 'password' }))
       setBusy(false)
     }
   }
@@ -143,24 +156,36 @@ function DeleteAccount() {
         <form onSubmit={submit} className="space-y-4" noValidate>
           <p className="text-sm text-muted">
             <span className="font-medium text-ink">{user?.username}</span> and all of its saved tanks will be removed.
-            Enter your password to confirm.
+            {!provider && 'Enter your password to confirm.'}
           </p>
-          <TextField
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            error={errors.password}
-          />
+          {provider ? (
+            <p className="text-sm text-muted">
+              {loginNeeded
+                ? 'To be sure it is you, please log in again. Then come back here to remove your account.'
+                : 'What the login service knows about you, such as your email address, is not removed with it. The privacy page says how to ask for that.'}
+            </p>
+          ) : (
+            <TextField
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              error={errors.password}
+            />
+          )}
           <FormError message={errors.form} />
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={close}>
               Cancel
             </Button>
-            <Button type="submit" variant="danger" busy={busy}>
-              Remove account
-            </Button>
+            {loginNeeded ? (
+              <Button onClick={() => leaveToLogIn('login')}>Log in again</Button>
+            ) : (
+              <Button type="submit" variant="danger" busy={busy}>
+                Remove account
+              </Button>
+            )}
           </div>
         </form>
       </Modal>
@@ -169,7 +194,7 @@ function DeleteAccount() {
 }
 
 export function Account() {
-  const { user, ready, openDialog } = useAuth()
+  const { user, ready, provider, openDialog } = useAuth()
   if (!ready) return <LoadingBlock />
   if (!user) {
     return (
@@ -188,7 +213,7 @@ export function Account() {
         </p>
       </header>
       <div className="space-y-6">
-        <ChangePassword />
+        {provider ? <ChangeUsername /> : <ChangePassword />}
         <DeleteAccount />
       </div>
     </div>

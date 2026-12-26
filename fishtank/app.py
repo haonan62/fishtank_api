@@ -7,10 +7,11 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import safe_join
 
-from fishtank.api import auth, fish, fishtanks, health, review, users
+from fishtank.api import auth, fish, fishtanks, health, login, review, users
 from fishtank.api.common import ApiError, clear_session_cookies, error_response, load_current_user
 from fishtank.cli import register_commands
 from fishtank.db import DEFAULT_APP_DATABASE, database, prepare_database, use_database
+from fishtank.oidc import Provider
 
 API_PREFIX = '/fishtank_api'
 
@@ -53,13 +54,15 @@ HSTS = 'max-age=31536000'
 # FISHTANK_SECURE_COOKIES=0 lets the login cookie work over plain http, for local use only
 # FISHTANK_PROXIES is the number of proxies in front of the app (e.g. 1 for nginx), whose X-Forwarded-For and
 # X-Forwarded-Proto are then trusted, so rate limits count the address of the visitor instead of the proxy's
-def create_app(database_path=None):
+# FISHTANK_OIDC_ISSUER and the settings next to it send people to a login provider, see fishtank/oidc.py
+def create_app(database_path=None, oidc=None):
     database_path = database_path or os.environ.get('FISHTANK_DATABASE') or DEFAULT_APP_DATABASE
     prepare_database(database_path)
     use_database(database_path)
 
     app = Flask(__name__)
     app.config['FISHTANK_SECURE_COOKIES'] = os.environ.get('FISHTANK_SECURE_COOKIES', '1') != '0'
+    app.config['FISHTANK_OIDC'] = oidc or Provider.from_environment()
     proxies = int(os.environ.get('FISHTANK_PROXIES', '0'))
     if proxies:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxies, x_proto=proxies)
@@ -68,7 +71,7 @@ def create_app(database_path=None):
     def api_root():
         return 'Welcome to fishtank api'
 
-    for module in (auth, fish, fishtanks, review, users):
+    for module in (auth, fish, fishtanks, login, review, users):
         app.register_blueprint(module.blueprint, url_prefix=API_PREFIX)
     app.register_blueprint(health.blueprint)
 

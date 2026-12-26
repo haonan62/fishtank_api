@@ -22,8 +22,11 @@ _UNUSED_PASSWORD_HASH = generate_password_hash(secrets.token_hex(16))
 class User(BaseModel):
     id = AutoField()
     username = CharField(unique=True)
+    # empty for a user who only ever logged in at the provider, no password matches it
     password_hash = TextField()
     role = CharField(default=ROLE_USER)
+    # who this is at the login provider (the "sub" of its tokens), see fishtank/oidc.py
+    oidc_subject = TextField(null=True, unique=True)
     created_at = DateTimeField(default=utcnow)
 
     class Meta:
@@ -32,6 +35,10 @@ class User(BaseModel):
     @classmethod
     def create_with_password(cls, username, password, role=ROLE_USER):
         return cls.create(username=username, password_hash=generate_password_hash(password), role=role)
+
+    @classmethod
+    def create_for_subject(cls, username, subject):
+        return cls.create(username=username, password_hash='', oidc_subject=subject)
 
     # returns the user when the password is right, None otherwise
     @classmethod
@@ -70,15 +77,19 @@ class AuthToken(BaseModel):
     token_hash = CharField(unique=True)
     created_at = DateTimeField(default=utcnow)
     expires_at = DateTimeField()
+    # only for a login at the provider: its sealed refresh token, and when to ask the provider about the user again
+    refresh_token = TextField(null=True)
+    next_check_at = DateTimeField(null=True)
 
     class Meta:
         table_name = 'auth_token'
 
     # returns the new token in plain text together with its record
     @classmethod
-    def issue(cls, user):
+    def issue(cls, user, refresh_token=None, next_check_at=None):
         token = secrets.token_urlsafe(32)
-        record = cls.create(user=user, token_hash=hash_token(token), expires_at=utcnow() + TOKEN_LIFETIME)
+        record = cls.create(user=user, token_hash=hash_token(token), expires_at=utcnow() + TOKEN_LIFETIME,
+                            refresh_token=refresh_token, next_check_at=next_check_at)
         return token, record
 
     # returns the token record when the token is valid, expired tokens are removed on the way

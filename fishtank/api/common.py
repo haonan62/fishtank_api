@@ -5,6 +5,7 @@ import math
 
 from flask import current_app, g, jsonify, request
 
+from fishtank.api.provider_session import check_login
 from fishtank.models.user import TOKEN_LIFETIME, AuthToken
 
 # The web ui keeps its login in a cookie that scripts cannot read, api clients send "Authorization: Bearer <token>"
@@ -14,7 +15,7 @@ CSRF_COOKIE = 'fishtank_csrf'
 CSRF_HEADER = 'X-CSRF-Token'
 SAFE_METHODS = ('GET', 'HEAD', 'OPTIONS')
 # logging in and registering ignore the session cookie, so an expired cookie cannot keep anyone from logging in again
-LOGIN_ENDPOINTS = ('auth.login', 'auth.register')
+LOGIN_ENDPOINTS = ('auth.login', 'auth.register', 'login.options', 'login.start', 'login.callback')
 
 
 # Raised anywhere in a request, answered as {'status': 'error', 'message': ...} with the given http status
@@ -112,6 +113,31 @@ def clear_session_cookies(response):
     response.delete_cookie(CSRF_COOKIE, path='/', secure=secure, samesite='Lax')
 
 
+# the login provider, None when people log in with a password kept by Fishtank
+def oidc_provider():
+    return current_app.config['FISHTANK_OIDC']
+
+
+# With a provider a login made with a password is over, and without one a login made at the provider, nobody would check
+# those any more. Switching between the two only takes the settings and logs everyone out
+def find_login(token):
+    record = AuthToken.find_valid(token)
+    if record is None:
+        return None
+    provider = oidc_provider()
+    if (record.refresh_token is not None) != (provider is not None) or \
+            (provider is not None and not check_login(provider, record)):
+        record.delete_instance()
+        return None
+    return record
+
+
+# for what the provider does in place of Fishtank once one is set
+def refuse_with_provider(what):
+    if oidc_provider() is not None:
+        raise ApiError('{} at the login provider'.format(what), 409)
+
+
 # A request is from a visitor unless it carries "Authorization: Bearer <token>" or the session cookie
 # A token that is wrong or expired is refused instead of quietly treating the request as a visitor's,
 # a refused cookie is removed with the answer, so the next request is a visitor's
@@ -125,14 +151,14 @@ def load_current_user():
         token = token.strip()
         if scheme.lower() != 'bearer' or not token:
             raise ApiError('Authorization header must be "Bearer <token>"', 401)
-        record = AuthToken.find_valid(token)
+        record = find_login(token)
         if record is None:
             raise ApiError('Login token is invalid or expired, please log in again', 401)
     else:
         token = request.cookies.get(SESSION_COOKIE)
         if not token or request.endpoint in LOGIN_ENDPOINTS:
             return
-        record = AuthToken.find_valid(token)
+        record = find_login(token)
         if record is None:
             g.clear_session = True
             raise ApiError('Your login has expired, please log in again', 401)
