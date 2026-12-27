@@ -4,7 +4,7 @@ import sqlite3
 
 from peewee import Model, SqliteDatabase
 
-from fishtank import migrations
+from fishtank import catalogue_updates, migrations
 
 current_file = os.path.abspath(os.path.dirname(__file__))
 
@@ -26,7 +26,7 @@ class BaseModel(Model):
 
 
 # The app works on its own database, made from the committed data/fish.db the first time it starts
-# and brought to the latest schema every time after
+# and brought to the latest schema and the latest data/fish.db every time after
 def prepare_database(path):
     if os.path.exists(path):
         migrations.upgrade(path)
@@ -34,6 +34,7 @@ def prepare_database(path):
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         migrations.migrate(SEED_DATABASE, path)
     use_write_ahead_log(path)
+    catalogue_updates.apply(SEED_DATABASE, path, utcnow())
 
 
 # Readers no longer wait for a writer, and a writer not for readers. Sqlite remembers the mode in the file,

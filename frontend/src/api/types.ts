@@ -217,3 +217,29 @@ export interface AuditEvent {
   details: Record<string, unknown> | null
   created_at: string
 }
+
+export type Measure = 'temperature' | 'ph' | 'hardness' | 'ammonia' | 'nitrite' | 'nitrate'
+
+// one water test, water change or note, or several of them at once
+export interface DiaryEntry extends Record<Measure, number | null> {
+  id: number
+  logged_at: string
+  // percent of the water that was replaced
+  water_change: number | null
+  note: string | null
+}
+
+export type DiaryInput = Partial<Omit<DiaryEntry, 'id'>>
+
+export interface Diary {
+  // newest first
+  entries: DiaryEntry[]
+  // the latest value of each measure, the range that is good for all fish in the tank now, and what is wrong with the value
+  water: {
+    measure: Measure
+    value: number
+    logged_at: string
+    good: { min: number; max: number } | null
+    problem: string | null
+  }[]
+}

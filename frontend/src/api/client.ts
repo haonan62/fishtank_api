@@ -1,6 +1,8 @@
 import type {
   AuditEvent,
   Compatibility,
+  Diary,
+  DiaryInput,
   Fish,
   FishInput,
   Fishtank,
@@ -202,6 +204,15 @@ export const api = {
     request<Compatibility>('GET', `/fishtanks/${encodeURIComponent(key)}/compatible`),
   suggestions: (key: string, limit: number) =>
     request<Suggestions>('GET', `/fishtanks/${encodeURIComponent(key)}/suggestions?limit=${limit}`),
+
+  // every change answers with the whole diary
+  getDiary: (key: string) => request<Diary>('GET', `/fishtanks/${encodeURIComponent(key)}/diary`),
+  addDiaryEntry: (key: string, entry: DiaryInput) =>
+    request<Diary>('POST', `/fishtanks/${encodeURIComponent(key)}/diary`, entry),
+  updateDiaryEntry: (key: string, id: number, entry: DiaryInput) =>
+    request<Diary>('PATCH', `/fishtanks/${encodeURIComponent(key)}/diary/${id}`, entry),
+  removeDiaryEntry: (key: string, id: number) =>
+    request<Diary>('DELETE', `/fishtanks/${encodeURIComponent(key)}/diary/${id}`),
 
   listUsers: () => request<{ users: User[] }>('GET', '/users').then((answer) => answer.users),
   setRole: (id: number, role: Role) =>

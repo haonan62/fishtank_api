@@ -10,6 +10,32 @@ import { useAdminData } from './AdminLayout'
 
 type Changes = Record<string, { from: unknown; to: unknown }>
 
+// what a new version of the site changed in the catalogue, see fishtank/catalogue_updates.py
+function CatalogueUpdate({ details }: { details: Record<string, unknown> }) {
+  const lists = [
+    ['Added', 'added'],
+    ['Changed', 'changed'],
+    ['Retired', 'retired'],
+    ['Kept as an admin set it', 'kept'],
+  ].flatMap(([label, name]) => {
+    const names = (details[name!] as string[] | undefined) ?? []
+    const more = Number(details[`${name}_count`] ?? 0) - names.length
+    return names.length > 0 ? [{ label, text: names.join(', ') + (more > 0 ? ` and ${more} more` : '') }] : []
+  })
+  return (
+    <>
+      {lists.map(({ label, text }) => (
+        <p key={label}>
+          <span className="text-muted">{label}:</span> {text}
+        </p>
+      ))}
+      <p className="text-muted">
+        {String(details.pictures_added)} pictures added, {String(details.pictures_removed)} removed
+      </p>
+    </>
+  )
+}
+
 function EventDetails({ event }: { event: AuditEvent }) {
   const details = event.details ?? {}
   const changes = details.changes as Changes | undefined
@@ -20,6 +46,7 @@ function EventDetails({ event }: { event: AuditEvent }) {
           {String(details.username)}: {String(details.from)} → <strong className="font-medium">{String(details.to)}</strong>
         </p>
       )}
+      {event.action === 'catalogue.update' && <CatalogueUpdate details={details} />}
       {event.action === 'fish.import' && (
         <p className="text-muted">
           {String(details.changed)} of {String(details.rows)} rows changed a fish
@@ -82,7 +109,7 @@ export function ActivityList({ fishId, compact = false }: { fishId?: number; com
         {events.map((event) => (
           <li key={event.id} className="py-3">
             <p className="text-sm">
-              <strong className="font-medium">{event.username ?? 'Command line'}</strong> {ACTION_LABELS[event.action] ?? event.action}
+              <strong className="font-medium">{event.username ?? (event.action === 'catalogue.update' ? 'New version' : 'Command line')}</strong> {ACTION_LABELS[event.action] ?? event.action}
               {!compact && event.fish_id !== null && (
                 <>
                   {' '}

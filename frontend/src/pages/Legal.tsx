@@ -27,7 +27,7 @@ function Contact() {
 export function Privacy() {
   const { provider } = useAuth()
   return (
-    <Page title="Privacy" updated="26 December 2026">
+    <Page title="Privacy" updated="27 December 2026">
       <p>Fishtank is a non-commercial hobby project. It keeps as little about you as it can, shows no ads, uses no analytics and sells nothing.</p>
 
       <h2>What is kept</h2>
@@ -42,6 +42,9 @@ export function Privacy() {
         )}
         <li>
           <strong className="font-medium">Your tanks.</strong> A visitor's tank is removed 24 hours after its last change, a tank in an account stays until you remove it. Anyone with a share link can see that tank until you stop sharing it.
+        </li>
+        <li>
+          <strong className="font-medium">Your tank diaries</strong>: the water tests, water changes and notes you write down. Only you can open them on the site, sharing a tank does not show its diary, and a diary is removed with its tank.
         </li>
         <li>
           <strong className="font-medium">Your suggestions</strong> for fish, and the note you add. Admins review them, and they stay without your name after you remove your account. The activity log keeps the usernames of admins next to the changes they made.

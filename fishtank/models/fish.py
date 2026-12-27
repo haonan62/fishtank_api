@@ -56,7 +56,10 @@ class Fish(BaseModel):
     def is_retired(self):
         return self.retired_at is not None
 
-    def to_dic(self):
+    # pictures can be given when they are read already, for many fish at once
+    def to_dic(self, pictures=None):
+        if pictures is None:
+            pictures = self.pictures.order_by(FishPicture.id)
         return{
             'id': self.id,
             'scientific_name': self.scientific_name,
@@ -82,7 +85,7 @@ class Fish(BaseModel):
             'fishbase_url': self.fishbase_url(),
             'retired': self.is_retired(),
             # the first picture is the one the catalogue shows
-            'pictures': [picture.to_dic() for picture in self.pictures.order_by(FishPicture.id)]
+            'pictures': [picture.to_dic() for picture in pictures]
         }
     # important!!!! This is the function indicating whether a fish could coexist with another fish
     # if can, it will return a true
