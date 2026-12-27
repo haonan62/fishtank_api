@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import math
 
-from flask import Blueprint
+from flask import Blueprint, g
 
 from fishtank.api.common import ApiError, is_integer, json_body, login_required, reject_unknown_fields, success
 from fishtank.api.fishtanks import find_fishtank
@@ -17,6 +17,7 @@ blueprint = Blueprint('diary', __name__)
 HIGHEST = {'temperature': 45, 'ph': 14, 'hardness': 100, 'ammonia': 50, 'nitrite': 50, 'nitrate': 1000}
 CONTENT_FIELDS = MEASURES + ('water_change', 'note')
 NOTE_MAX_LENGTH = 1000
+SCHEDULE_DAYS_MAX = 90
 # a test every day for more than two years, the ui reads the whole diary at once
 ENTRIES_MAX = 1000
 EARLIEST = datetime(1990, 1, 1)
@@ -110,7 +111,8 @@ def diary_answer(record, status_code=200):
             water.append({'measure': measure, 'value': value, 'logged_at': to_iso(latest.logged_at),
                           'good': {'min': good[0], 'max': good[1]} if good is not None else None,
                           'problem': water_problem(measure, value, affected)})
-    return success(status_code, entries=[entry.to_dic() for entry in entries], water=water, guide=guide)
+    return success(status_code, entries=[entry.to_dic() for entry in entries], water=water, guide=guide,
+                   water_change_schedule=record.water_change_schedule())
 
 
 @blueprint.route('/fishtanks/<key>/diary')
@@ -180,3 +182,43 @@ def stop_guide(key):
         record.cycling_since = None
         record.save(only=[FishtankRecord.cycling_since])
     return diary_answer(record)
+
+
+# Reminds the owner of water changes, body: {"days": every how many days}
+@blueprint.route('/fishtanks/<key>/diary/schedule', methods=['PUT'])
+@login_required
+def set_schedule(key):
+    payload = json_body()
+    reject_unknown_fields(payload, {'days'})
+    days = payload.get('days')
+    if not is_integer(days) or not 1 <= days <= SCHEDULE_DAYS_MAX:
+        raise ApiError('days must be a whole number from 1 to {}'.format(SCHEDULE_DAYS_MAX), field='days')
+    with database.atomic('IMMEDIATE'):
+        record = find_saved_fishtank(key)
+        # another number of days keeps the start, so changing it does not put off a change that is due
+        if record.water_change_days is None:
+            record.water_change_since = utcnow().replace(microsecond=0)
+        record.water_change_days = days
+        record.save(only=[FishtankRecord.water_change_days, FishtankRecord.water_change_since])
+    return diary_answer(record)
+
+
+@blueprint.route('/fishtanks/<key>/diary/schedule', methods=['DELETE'])
+@login_required
+def remove_schedule(key):
+    with database.atomic('IMMEDIATE'):
+        record = find_saved_fishtank(key)
+        record.water_change_days = record.water_change_since = None
+        record.save(only=[FishtankRecord.water_change_days, FishtankRecord.water_change_since])
+    return diary_answer(record)
+
+
+# The next water change of every fishtank with a schedule, soonest first, for the reminder the ui shows on every page
+# It answers those that are not due yet as well, only the browser knows what day it is where its person lives
+@blueprint.route('/reminders')
+@login_required
+def list_reminders():
+    records = FishtankRecord.select().where((FishtankRecord.owner == g.user) & FishtankRecord.water_change_days.is_null(False)
+                                            & FishtankRecord.cycling_since.is_null())
+    reminders = [{'key': record.key, 'name': record.name, **record.water_change_schedule()} for record in records]
+    return success(reminders=sorted(reminders, key=lambda reminder: reminder['due_at']))

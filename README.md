@@ -291,10 +291,16 @@ PATCH  ip:5000/fishtank_api/fishtanks/<key>/diary/<id>    changes the fields tha
 DELETE ip:5000/fishtank_api/fishtanks/<key>/diary/<id>    removes an entry
 POST   ip:5000/fishtank_api/fishtanks/<key>/diary/guide   follows the new tank guide, optional {"since": when the tank was set up}
 DELETE ip:5000/fishtank_api/fishtanks/<key>/diary/guide   ends it, the diary stays
+PUT    ip:5000/fishtank_api/fishtanks/<key>/diary/schedule   reminds of water changes, {"days": 1 to 90}
+DELETE ip:5000/fishtank_api/fishtanks/<key>/diary/schedule   no more reminders
+GET    ip:5000/fishtank_api/reminders                     the next water change of each of your fishtanks with a schedule, soonest first
 ```
 
 Every change answers with the whole diary, which holds up to 1,000 entries. Ammonia and nitrite should be 0 and nitrate at most
 40 mg/l, the common advice for tropical freshwater fish. A few fish have one number as their ph range, half a point around it is fine.
+
+A schedule answers as `water_change_schedule` in the diary and the fishtank: {"days", "due_at"}. The next change counts from the last
+one in the diary. While the new tank guide runs `due_at` is null, a water change would take out the ammonia the bacteria live on.
 
 The new tank guide gets a tank without fish ready for its first ones ("fishless cycling"). While it runs, "guide" in the diary says
 which step the tank is at, worked out from its water tests: `dose` (add ammonia), `ammonia` (wait for nitrite), `nitrite` (wait until
