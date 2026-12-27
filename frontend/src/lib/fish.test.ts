@@ -35,6 +35,20 @@ function makeFish(overrides: Partial<Fish> = {}): Fish {
 }
 
 describe('waterConditions', () => {
+  it('minds shrimp and snails, but puts the fish first where they need other water', () => {
+    const snail = { minimum_temperature: 25, maximum_temperature: 29, minimum_ph: 8, maximum_ph: 8.5, minimum_water_hardness: null, maximum_water_hardness: null }
+    expect(waterConditions([makeFish()], [snail])).toEqual({
+      temperature: { min: 25, max: 26 },
+      ph: { min: 6, max: 7.5 },
+      hardness: { min: 2, max: 12 },
+      leftOut: true,
+    })
+    // the one that does fit still counts
+    const shrimp = { ...snail, minimum_ph: 6.5, maximum_ph: 7.5 }
+    expect(waterConditions([makeFish()], [snail, shrimp])?.ph).toEqual({ min: 6.5, max: 7.5 })
+    expect(waterConditions([], [snail])).toEqual({ temperature: { min: 25, max: 29 }, ph: { min: 8, max: 8.5 }, hardness: null, leftOut: false })
+  })
+
   it('is null for an empty tank', () => {
     expect(waterConditions([])).toBeNull()
   })
@@ -48,6 +62,7 @@ describe('waterConditions', () => {
       temperature: { min: 24, max: 26 },
       ph: { min: 6.5, max: 7.5 },
       hardness: { min: 2, max: 10 },
+      leftOut: false,
     })
   })
 })

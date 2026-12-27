@@ -75,25 +75,47 @@ export interface Range {
   max: number
 }
 
-export interface WaterConditions {
-  temperature: Range
-  ph: Range
-  hardness: Range
+// what fish, shrimp and snails have in common, the hardness some snails need is not known
+export type WaterNeeds = Pick<Fish, 'minimum_temperature' | 'maximum_temperature' | 'minimum_ph' | 'maximum_ph'> & {
+  minimum_water_hardness: number | null
+  maximum_water_hardness: number | null
 }
 
-// The water every fish in the tank is happy in: the overlap of their ranges
-// Returns null for an empty tank. The simulation only lets fish in whose ranges overlap, so the overlap is never empty
-export function waterConditions(fish: Fish[]): WaterConditions | null {
-  if (fish.length === 0) return null
-  const overlap = (low: (f: Fish) => number, high: (f: Fish) => number): Range => ({
-    min: Math.max(...fish.map(low)),
-    max: Math.min(...fish.map(high)),
-  })
-  return {
-    temperature: overlap((f) => f.minimum_temperature, (f) => f.maximum_temperature),
-    ph: overlap((f) => f.minimum_ph, (f) => f.maximum_ph),
-    hardness: overlap((f) => f.minimum_water_hardness, (f) => f.maximum_water_hardness),
+export interface WaterConditions {
+  // null when nothing suits all of them
+  temperature: Range | null
+  ph: Range | null
+  hardness: Range | null
+  // some of the shrimp and snails share no water with the fish, they are left out
+  leftOut: boolean
+}
+
+function overlap(ranges: [number | null, number | null][]): Range | null {
+  const known = ranges.flatMap(([min, max]) => (min === null || max === null ? [] : [{ min, max }]))
+  if (known.length === 0) return null
+  const range = { min: Math.max(...known.map((one) => one.min)), max: Math.min(...known.map((one) => one.max)) }
+  return range.min <= range.max ? range : null
+}
+
+// The water every animal in the tank is happy in: the overlap of their ranges
+// Returns null for a tank without animals. The simulation only lets fish in whose ranges overlap, shrimp and snails
+// are never refused, so one that shares no water with the others is left out
+export function waterConditions(fish: WaterNeeds[], others: WaterNeeds[] = []): WaterConditions | null {
+  if (fish.length + others.length === 0) return null
+  let leftOut = false
+  const shared = (range: (one: WaterNeeds) => [number | null, number | null]) => {
+    const together = fish.map(range)
+    for (const other of others.map(range)) {
+      if (other[0] === null) continue
+      if (together.length === 0 || overlap([...together, other])) together.push(other)
+      else leftOut = true
+    }
+    return overlap(together)
   }
+  const temperature = shared((one) => [one.minimum_temperature, one.maximum_temperature])
+  const ph = shared((one) => [one.minimum_ph, one.maximum_ph])
+  const hardness = shared((one) => [one.minimum_water_hardness, one.maximum_water_hardness])
+  return { temperature, ph, hardness, leftOut }
 }
 
 export function formatRange(range: Range, unit = '', digits = 0) {

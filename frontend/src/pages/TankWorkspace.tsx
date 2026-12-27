@@ -22,6 +22,7 @@ import { EquipmentPanel } from '../components/EquipmentPanel'
 import { StockingPanel } from '../components/StockingPanel'
 import { FishArt } from '../components/FishArt'
 import { FishPanel } from '../components/FishDetail'
+import { OtherSpeciesList } from '../components/OtherSpecies'
 import {
   CompanionPanel,
   FishPicker,
@@ -37,6 +38,7 @@ import { WhyNot } from '../components/WhyNot'
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorNotice, LoadingBlock, buttonClasses } from '../components/ui'
 import { useCatalogue } from '../lib/catalogue'
 import { alarmTitle, displayName } from '../lib/fish'
+import { countKinds, useOtherSpecies } from '../lib/otherSpecies'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { forgetVisitorTank, rememberVisitorTank, setLastTankKey } from '../lib/visitorTanks'
 import { useBuildTank } from './Home'
@@ -66,6 +68,7 @@ export function TankWorkspace() {
   const { key = '' } = useParams()
   const { user, openDialog } = useAuth()
   const { fish: catalogue, byId, lookup } = useCatalogue()
+  const { species: allSpecies, byKey } = useOtherSpecies()
   const toast = useToast()
   const navigate = useNavigate()
   const { build, busy: building } = useBuildTank()
@@ -156,6 +159,16 @@ export function TankWorkspace() {
     [tank, byId],
   )
 
+  const others = useMemo(
+    () =>
+      (tank?.species ?? []).flatMap((entry) => {
+        const species = byKey.get(entry.key)
+        return species ? [{ species, count: entry.count }] : []
+      }),
+    [tank, byKey],
+  )
+  const animals = useMemo(() => others.flatMap(({ species }) => (species.kind === 'plant' ? [] : [species])), [others])
+
   const incompatible = useMemo(
     () => new Map((compatibility?.incompatible ?? []).map((entry) => [entry.id, entry.reason])),
     [compatibility],
@@ -242,6 +255,19 @@ export function TankWorkspace() {
     const difference = count - current
     if (difference > 0) change('add', Array(difference).fill(fish.id))
     else if (difference < 0) change('remove', Array(-difference).fill(fish.id))
+  }
+
+  // plants, shrimp and snails are never refused, the answer says what may go wrong for them
+  const setSpeciesCount = async (speciesKey: string, count: number) => {
+    if (!tank) return
+    setBusy(true)
+    try {
+      setTank(await api.setSpecies(tank.key, speciesKey, count))
+    } catch (reason) {
+      toast({ tone: 'danger', title: 'Could not change the tank', detail: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setBusy(false)
+    }
   }
 
   const update = async (changes: TankChanges) => {
@@ -386,6 +412,7 @@ export function TankWorkspace() {
             <TankDropZone alarm={alarm}>
               <Aquarium
                 entries={residents}
+                others={others}
                 className="h-[22rem] sm:h-[28rem]"
                 overlay={
                   residents.length === 0 && (
@@ -410,6 +437,7 @@ export function TankWorkspace() {
               + Add fish
             </Button>
             <ResidentList residents={residents} busy={busy} onCount={setCount} onOpen={setOpenFish} />
+            <OtherSpeciesList entries={tank.species} species={allSpecies} tank={tank} busy={busy} onCount={setSpeciesCount} />
           </div>
 
           {/* not sticky, the suggestions can make it taller than the screen */}
@@ -421,7 +449,7 @@ export function TankWorkspace() {
               onAddFish={(fish, count) => change('add', Array(count).fill(fish.id))}
               onResize={() => setEditingSize(true)}
             />
-            <WaterPanel residents={residents} />
+            <WaterPanel residents={residents} others={animals} />
             <EquipmentPanel equipment={tank.equipment} onChange={update} />
             <CompanionPanel
               suggestions={suggestions}
@@ -491,7 +519,9 @@ export function TankWorkspace() {
         onConfirm={remove}
         onClose={() => setConfirmingDelete(false)}
       >
-        {tank.name ?? 'This tank'} and its {tank.fish.reduce((total, entry) => total + entry.count, 0)} fish {tank.saved && ' and its diary'} will be gone for good.
+        {tank.name ?? 'This tank'} and its {tank.fish.reduce((total, entry) => total + entry.count, 0)} fish
+        {tank.species.length > 0 && `, ${countKinds(tank.species)}`}
+        {tank.saved && ' and its diary'} will be gone for good.
       </ConfirmDialog>
     </DndContext>
   )

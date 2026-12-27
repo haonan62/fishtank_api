@@ -5,13 +5,14 @@ import { IN_SPECIES_TEXT, crossSpeciesSummary, displayName, isSoloOnly, tankLeve
 import { AddToTank } from './AddToTank'
 import { FishImage } from './FishArt'
 import { TemperamentBadge } from './FishBadges'
+import { SidePanel } from './SidePanel'
 import { SuggestTemperament } from './SuggestTemperament'
 import { Badge, RangeBar } from './ui'
 
 // scales wide enough for every fish in the catalogue, so two fish can be compared by eye
-const SCALES = { temperature: [10, 40], ph: [4, 10], hardness: [0, 40] } as const
+export const SCALES = { temperature: [10, 40], ph: [4, 10], hardness: [0, 40] } as const
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+export function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex justify-between gap-4 border-b border-line py-2 text-sm last:border-0">
       <dt className="text-muted">{label}</dt>
@@ -20,7 +21,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function WaterRow({ label, min, max, unit, scale }: { label: string; min: number; max: number; unit: string; scale: readonly [number, number] }) {
+export function WaterRow({ label, min, max, unit, scale }: { label: string; min: number; max: number; unit: string; scale: readonly [number, number] }) {
   return (
     <div className="space-y-1.5">
       <div className="flex justify-between text-sm">
@@ -137,36 +138,11 @@ export function FishDetail({ fish, actions = true }: { fish: Fish; actions?: boo
 // The detail as a panel sliding in from the right, over the page it was opened from
 // children show above the fish, e.g. why it cannot join a tank
 export function FishPanel({ fish, onClose, children }: { fish: Fish | null; onClose: () => void; children?: ReactNode }) {
-  useEffect(() => {
-    if (!fish) return
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [fish, onClose])
-
   if (!fish) return null
   return (
-    <div className="fixed inset-0 z-30 flex justify-end bg-ink/30" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label={displayName(fish)}
-        className="animate-rise-in h-full w-full max-w-lg overflow-y-auto bg-surface p-6 shadow-[var(--shadow-pop)]"
-      >
-        <div className="mb-4 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            autoFocus
-            className="size-9 rounded-lg text-2xl leading-none text-muted hover:bg-surface-2 hover:text-ink"
-            aria-label="Close"
-          >
-            ×
-          </button>
-        </div>
-        {children}
-        <FishDetail fish={fish} />
-      </aside>
-    </div>
+    <SidePanel label={displayName(fish)} onClose={onClose}>
+      {children}
+      <FishDetail fish={fish} />
+    </SidePanel>
   )
 }

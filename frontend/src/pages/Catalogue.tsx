@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import type { Fish } from '../api/types'
+import { CatalogueTabs } from '../components/CatalogueTabs'
 import { FishImage } from '../components/FishArt'
 import { SchoolBadge, TemperamentBadge, WaterBadges } from '../components/FishBadges'
 import { FishPanel } from '../components/FishDetail'
@@ -66,6 +67,7 @@ export function Catalogue() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <CatalogueTabs />
       <header className="mb-8">
         <h1 className="font-display text-3xl sm:text-4xl">Fish catalogue</h1>
         <p className="mt-2 text-muted">

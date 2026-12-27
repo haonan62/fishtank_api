@@ -8,7 +8,7 @@ import sys
 # so migrating an up to date database just copies it
 # Usage: python -m fishtank.migrations data/fish.db data/fish_migrated.db
 
-LATEST_VERSION = 14
+LATEST_VERSION = 15
 
 FISH_COLUMNS = ['scientific_name', 'common_name', 'family_name', 'size_min', 'size_max', 'ph_min', 'ph_max',
                 'water_hardness_min', 'water_hardness_max', 'temperature_min', 'temperature_max', 'reproduce_method',
@@ -306,10 +306,21 @@ def upgrade_to_version_14(connection):
     connection.execute('ALTER TABLE fishtank ADD COLUMN room_temperature int')
 
 
+# Version 15: the plants, shrimp and snails of a fishtank, species_key is their key in data/other_species.json
+def upgrade_to_version_15(connection):
+    connection.execute('''CREATE TABLE fishtank_species(
+    fishtank_id int not null references fishtank(id) on delete cascade,
+    species_key varchar(50) not null,
+    count int not null check (count > 0),
+    primary key (fishtank_id, species_key)
+)''')
+
+
 UPGRADE_STEPS = {1: upgrade_to_version_1, 2: upgrade_to_version_2, 3: upgrade_to_version_3, 4: upgrade_to_version_4,
                  5: upgrade_to_version_5, 6: upgrade_to_version_6, 7: upgrade_to_version_7, 8: upgrade_to_version_8,
                  9: upgrade_to_version_9, 10: upgrade_to_version_10, 11: upgrade_to_version_11,
-                 12: upgrade_to_version_12, 13: upgrade_to_version_13, 14: upgrade_to_version_14}
+                 12: upgrade_to_version_12, 13: upgrade_to_version_13, 14: upgrade_to_version_14,
+                 15: upgrade_to_version_15}
 
 
 def migrate(source_path, target_path):

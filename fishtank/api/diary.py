@@ -9,7 +9,7 @@ from fishtank.db import database, to_iso, utcnow
 from fishtank.models.diary import MEASURES, DiaryEntry
 from fishtank.models.fishtank_record import FishtankRecord
 from fishtank.simulation.cycling import STEP_READY, follow_cycle
-from fishtank.simulation.water import LIMITS, good_range, water_problem
+from fishtank.simulation.water import LIMITS, all_animals, good_range, water_problem
 
 blueprint = Blueprint('diary', __name__)
 
@@ -90,11 +90,12 @@ def guide_dic(record, entries):
             'tips': progress.tips}
 
 
-# the whole diary, newest first, and the latest value of each measure with the range that is good for the fish that live
-# in the fishtank now, and what is wrong with the value. Without fish nothing is wrong: the water of a new fishtank has to go through ammonia and nitrite
+# the whole diary, newest first, and the latest value of each measure with the range that is good for the animals that
+# live in the fishtank now, and what is wrong with the value. Without any nothing is wrong: the water of a new fishtank has to go through ammonia and nitrite
 def diary_answer(record, status_code=200):
     entries = list(DiaryEntry.of(record))
-    residents = [entry.fish for entry in record.entries()]
+    fish = [entry.fish for entry in record.entries()]
+    others = [species for species, _ in record.other_species() if species.is_animal()]
     # the fish in a tank that is still cycling are a plan, so nothing is wrong for them until it is ready for them
     # ammonia, nitrite and nitrate are left to the guide until it ends
     guide = guide_dic(record, entries) if record.cycling_since is not None else None
@@ -103,6 +104,7 @@ def diary_answer(record, status_code=200):
         latest = next((entry for entry in entries if getattr(entry, measure) is not None), None)
         if latest is not None:
             value = getattr(latest, measure)
+            residents = all_animals(measure, fish, others)
             good = good_range(measure, [] if guide and measure in LIMITS else residents)
             affected = [] if guide and (measure in LIMITS or guide['step'] != STEP_READY) else residents
             water.append({'measure': measure, 'value': value, 'logged_at': to_iso(latest.logged_at),
