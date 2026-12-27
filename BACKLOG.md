@@ -37,8 +37,8 @@ website (App Store guideline 4.2), React Native (Expo) is the fallback, it reuse
 ## Catalogue
 
 - **Check for broken pictures.** Every picture is linked from another site, a scheduled check would find the dead ones.
-- **Fish without a picture.** 120 fish have none and still show by default. Sort them last, or hide them until an admin
-  adds a photo (the admin fish list has a "Without a photo" filter).
+- **Find photos for the fish without one.** 120 fish have none, the catalogue lists them last. Admins can add photos
+  (the admin fish list has a "Without a photo" filter).
 - **Edit plants, shrimp and snails in the admin portal.** Their list is a file for now, a change to it needs a new release.
 - **Suggest fish that leave the shrimp alone.** Suggested companions only look at the other fish.
 

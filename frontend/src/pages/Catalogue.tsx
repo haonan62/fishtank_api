@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { Fragment, useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import type { Fish } from '../api/types'
@@ -9,12 +9,12 @@ import { FishPanel } from '../components/FishDetail'
 import { EMPTY_FILTER, FishFilters, filterFish, type FishFilter } from '../components/FishFilters'
 import { Button, EmptyState, ErrorNotice, LoadingBlock, inputClasses } from '../components/ui'
 import { useCatalogue } from '../lib/catalogue'
-import { displayName } from '../lib/fish'
+import { displayName, photosFirst } from '../lib/fish'
+import { usePageTitle } from '../lib/usePageTitle'
 
 const PAGE_SIZE = 48
 
 type Sort = 'name' | 'family' | 'temperature'
-import { usePageTitle } from '../lib/usePageTitle'
 
 const SORTERS: Record<Sort, (a: Fish, b: Fish) => number> = {
   name: (a, b) => displayName(a).localeCompare(displayName(b)),
@@ -53,7 +53,8 @@ export function Catalogue() {
   const [shown, setShown] = useState(PAGE_SIZE)
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const results = useMemo(() => filterFish(fish, filter).sort(SORTERS[sort]), [fish, filter, sort])
+  const results = useMemo(() => filterFish(fish, filter).sort(photosFirst(SORTERS[sort])), [fish, filter, sort])
+  const withPhoto = results.filter((entry) => entry.pictures.length > 0).length
   // the open fish is in the address, so it can be shared and the back button closes it
   const openId = Number(searchParams.get('fish'))
   const openFish = openId ? (byId.get(openId) ?? null) : null
@@ -106,8 +107,16 @@ export function Catalogue() {
                 </EmptyState>
               ) : (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {results.slice(0, shown).map((entry) => (
-                    <FishCard key={entry.id} fish={entry} onOpen={open} />
+                  {results.slice(0, shown).map((entry, index) => (
+                    <Fragment key={entry.id}>
+                      {/* says why the order starts again here */}
+                      {index === withPhoto && (
+                        <h2 className={`col-span-full font-display text-lg ${index > 0 ? 'mt-6' : ''}`}>
+                          No photo yet <span className="font-sans text-sm text-muted">{(results.length - withPhoto).toLocaleString()} fish</span>
+                        </h2>
+                      )}
+                      <FishCard fish={entry} onOpen={open} />
+                    </Fragment>
                   ))}
                 </div>
               )}
