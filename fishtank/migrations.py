@@ -8,7 +8,7 @@ import sys
 # so migrating an up to date database just copies it
 # Usage: python -m fishtank.migrations data/fish.db data/fish_migrated.db
 
-LATEST_VERSION = 12
+LATEST_VERSION = 13
 
 FISH_COLUMNS = ['scientific_name', 'common_name', 'family_name', 'size_min', 'size_max', 'ph_min', 'ph_max',
                 'water_hardness_min', 'water_hardness_max', 'temperature_min', 'temperature_max', 'reproduce_method',
@@ -295,10 +295,15 @@ def upgrade_to_version_12(connection):
     connection.execute('CREATE INDEX diary_entry_fishtank_id ON diary_entry(fishtank_id, logged_at)')
 
 
+# Version 13: the new tank guide, cycling_since is set while an owner gets a tank without fish ready for its first ones
+def upgrade_to_version_13(connection):
+    connection.execute('ALTER TABLE fishtank ADD COLUMN cycling_since datetime')
+
+
 UPGRADE_STEPS = {1: upgrade_to_version_1, 2: upgrade_to_version_2, 3: upgrade_to_version_3, 4: upgrade_to_version_4,
                  5: upgrade_to_version_5, 6: upgrade_to_version_6, 7: upgrade_to_version_7, 8: upgrade_to_version_8,
                  9: upgrade_to_version_9, 10: upgrade_to_version_10, 11: upgrade_to_version_11,
-                 12: upgrade_to_version_12}
+                 12: upgrade_to_version_12, 13: upgrade_to_version_13}
 
 
 def migrate(source_path, target_path):

@@ -59,7 +59,7 @@ fishtank/                 the app, one python package
     auth.py               /auth: register, login, logout, me, password change, removing the account
     fish.py               /fish: listing for everyone, create / change / remove for admins
     fishtanks.py          /fishtanks: create, simulate (add / remove fish), save
-    diary.py              /fishtanks/<key>/diary: water tests, water changes and notes
+    diary.py              /fishtanks/<key>/diary: water tests, water changes and notes, the new tank guide
     catalogue_cache.py    keeps the compressed catalogue until a fish or picture changes
     users.py              /users: admins list users and change roles
     review.py             suggestions from users, the catalogue as csv, the audit log
@@ -75,6 +75,7 @@ fishtank/                 the app, one python package
     fishtank.py           Fishtank: adding / removing fish with checks, the maximum diversity search
     stocking.py           how full a tank is, and advice on schooling groups and room to swim
     water.py              compares measured water with what the fish need
+    cycling.py            the new tank guide: which step a tank is at, from its water tests
     fishdao.py            Fishdao: all fish loaded from the database, by name and by id
     errors.py             the errors raised when fish cannot live together
 tests/                    unittest tests, run with python -m unittest

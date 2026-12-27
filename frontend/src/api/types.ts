@@ -89,6 +89,8 @@ export interface Fishtank {
   // advice only, the api never refuses a fish because of these
   stocking: Stocking
   warnings: TankWarning[]
+  // set while the owner follows the new tank guide
+  cycling_since: string | null
   created_at: string
   updated_at: string
   expires_at: string | null
@@ -242,4 +244,16 @@ export interface Diary {
     good: { min: number; max: number } | null
     problem: string | null
   }[]
+  // null unless the owner follows the new tank guide
+  guide: Guide | null
+}
+
+export type GuideStep = 'dose' | 'ammonia' | 'nitrite' | 'proof' | 'ready'
+
+export interface Guide {
+  since: string
+  step: GuideStep
+  // when the ammonia of the last check was added, while waiting for the test a day later
+  dosed_at: string | null
+  tips: string[]
 }

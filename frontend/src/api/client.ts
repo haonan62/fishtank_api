@@ -214,6 +214,11 @@ export const api = {
   removeDiaryEntry: (key: string, id: number) =>
     request<Diary>('DELETE', `/fishtanks/${encodeURIComponent(key)}/diary/${id}`),
 
+  // since is when the tank was set up, now when it is left out
+  startGuide: (key: string, since?: string) =>
+    request<Diary>('POST', `/fishtanks/${encodeURIComponent(key)}/diary/guide`, since === undefined ? {} : { since }),
+  stopGuide: (key: string) => request<Diary>('DELETE', `/fishtanks/${encodeURIComponent(key)}/diary/guide`),
+
   listUsers: () => request<{ users: User[] }>('GET', '/users').then((answer) => answer.users),
   setRole: (id: number, role: Role) =>
     request<{ user: User }>('PATCH', `/users/${id}`, { role }).then((answer) => answer.user),

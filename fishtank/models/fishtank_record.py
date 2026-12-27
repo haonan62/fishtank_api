@@ -31,6 +31,8 @@ class FishtankRecord(BaseModel):
     expires_at = DateTimeField(null=True)
     # set while the fishtank is shared read only, the key itself is never shown to the people it is shared with
     share_token = CharField(null=True, unique=True)
+    # set while its owner follows the new tank guide, no fish live in the real tank then
+    cycling_since = DateTimeField(null=True)
 
     class Meta:
         table_name = 'fishtank'
@@ -129,7 +131,7 @@ class FishtankRecord(BaseModel):
 
     def to_dic(self):
         return {'key': self.key, **self.contents_dic(), 'saved': self.is_saved(), 'share_token': self.share_token,
-                'created_at': to_iso(self.created_at), 'expires_at': to_iso(self.expires_at)}
+                'cycling_since': to_iso(self.cycling_since), 'created_at': to_iso(self.created_at), 'expires_at': to_iso(self.expires_at)}
 
     # what a shared fishtank shows: no key, no owner, nothing that changes it
     def shared_dic(self):

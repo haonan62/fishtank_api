@@ -332,6 +332,11 @@ export function TankWorkspace() {
             {tank.size.length} × {tank.size.width} × {tank.size.height} cm
           </button>
           {tank.saved ? <Badge tone="ok">Saved</Badge> : <Badge tone="warn">Not saved</Badge>}
+          {tank.cycling_since && (
+            <Link to={`/tanks/${tank.key}/diary`}>
+              <Badge tone="brand">Getting ready for fish</Badge>
+            </Link>
+          )}
           <div className="ml-auto flex flex-wrap gap-2">
             <Button variant="ghost" size="sm" disabled={!lastChange || busy} onClick={undo} title={`${undoLabel} (Ctrl+Z)`} aria-label={undoLabel}>
               ↶ Undo

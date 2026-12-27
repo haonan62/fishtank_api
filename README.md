@@ -275,10 +275,17 @@ POST   ip:5000/fishtank_api/fishtanks/<key>/diary         adds an entry, at leas
                                                           "logged_at" (2026-12-27T09:30:00Z) is now when left out
 PATCH  ip:5000/fishtank_api/fishtanks/<key>/diary/<id>    changes the fields that are sent, null clears one
 DELETE ip:5000/fishtank_api/fishtanks/<key>/diary/<id>    removes an entry
+POST   ip:5000/fishtank_api/fishtanks/<key>/diary/guide   follows the new tank guide, optional {"since": when the tank was set up}
+DELETE ip:5000/fishtank_api/fishtanks/<key>/diary/guide   ends it, the diary stays
 ```
 
 Every change answers with the whole diary, which holds up to 1,000 entries. Ammonia and nitrite should be 0 and nitrate at most
 40 mg/l, the common advice for tropical freshwater fish. A few fish have one number as their ph range, half a point around it is fine.
+
+The new tank guide gets a tank without fish ready for its first ones ("fishless cycling"). While it runs, "guide" in the diary says
+which step the tank is at, worked out from its water tests: `dose` (add ammonia), `ammonia` (wait for nitrite), `nitrite` (wait until
+both are 0), `proof` (add about 2 mg/l of ammonia again) and `ready` (that dose was gone within a day), with tips. Warnings for the
+planned fish wait until the tank is ready. The rules are in `fishtank/simulation/cycling.py`.
 
 Suggestions come from the maximum diversity search (`Fishtank.find_largest_group`), one fish per species, best first:
 fish with a picture and a common name, then fish whose water ranges cover most of the water the tank's fish share

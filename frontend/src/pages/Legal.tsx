@@ -44,7 +44,7 @@ export function Privacy() {
           <strong className="font-medium">Your tanks.</strong> A visitor's tank is removed 24 hours after its last change, a tank in an account stays until you remove it. Anyone with a share link can see that tank until you stop sharing it.
         </li>
         <li>
-          <strong className="font-medium">Your tank diaries</strong>: the water tests, water changes and notes you write down. Only you can open them on the site, sharing a tank does not show its diary, and a diary is removed with its tank.
+          <strong className="font-medium">Your tank diaries</strong>: the water tests, water changes and notes you write down, and when you set up a tank if you follow the new tank guide. Only you can open them on the site, sharing a tank does not show its diary, and a diary is removed with its tank.
         </li>
         <li>
           <strong className="font-medium">Your suggestions</strong> for fish, and the note you add. Admins review them, and they stay without your name after you remove your account. The activity log keeps the usernames of admins next to the changes they made.

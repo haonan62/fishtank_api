@@ -146,6 +146,10 @@ export function Footer() {
         </p>
         <p className="mt-2">
           A non-commercial project.{' '}
+          <Link to="/guide" className="underline hover:text-ink">
+            New tank guide
+          </Link>{' '}
+          ·{' '}
           <Link to="/privacy" className="underline hover:text-ink">
             Privacy
           </Link>{' '}
