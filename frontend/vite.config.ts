@@ -39,7 +39,7 @@ export default defineConfig({
         globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2'],
         // every page of the ui is index.html, the api and health checks are not pages
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/fishtank_api/, /^\/healthz$/, /^\/readyz$/],
+        navigateFallbackDenylist: [/^\/fishtank_api/, /^\/healthz$/, /^\/readyz$/, /^\/robots\.txt$/, /^\/sitemap\.xml$/],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {

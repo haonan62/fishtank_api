@@ -46,6 +46,7 @@ To try the admin endpoints locally, run `flask --app fishtank create-admin <user
 fishtank/                 the app, one python package
   __init__.py             create_app(), loads the app only when one is made
   app.py                  the Flask app factory: blueprints, errors, the database, security headers, gzip, the built ui
+  pages.py                titles and link previews of the ui's pages, robots.txt and sitemap.xml
   cli.py                  flask commands: create-admin, set-role, backup
   backup.py               a checked, compressed copy of the database, and removing older copies
   db.py                   the peewee database, BaseModel, time helpers, setting up the app's database
@@ -74,6 +75,8 @@ fishtank/                 the app, one python package
   simulation/             the fishtank logic, no http or storage concerns
     fishtank.py           Fishtank: adding / removing fish with checks, the maximum diversity search
     stocking.py           how full a tank is, and advice on schooling groups and room to swim
+    equipment.py          which filter and heater suit a tank
+    conflicts.py          every reason a fish cannot join a tank, agrees with Fish.coexist_together
     water.py              compares measured water with what the fish need
     cycling.py            the new tank guide: which step a tank is at, from its water tests
     fishdao.py            Fishdao: all fish loaded from the database, by name and by id

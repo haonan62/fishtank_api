@@ -12,7 +12,7 @@ const LEVELS: Record<StockingLevel, { label: string; bar: string; text: string }
 // the bar runs to 125%, so an overstocked tank shows how far over it is
 const BAR_MAX_SHARE = 1.25
 
-const ICONS: Record<TankWarning['kind'], string> = { overstocked: '!', group: '⋯', room: '↔' }
+const ICONS: Record<TankWarning['kind'], string> = { overstocked: '!', group: '⋯', room: '↔', filter: '≋' }
 
 function WarningRow({
   warning,

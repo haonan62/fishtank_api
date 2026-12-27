@@ -47,13 +47,10 @@ website (App Store guideline 4.2), React Native (Expo) is the fallback, it reuse
 
 ## Sharing
 
-- **Link previews.** Every page has the same title and description, so shared tank links look the same in chat apps.
-- **Found by search engines.** A sitemap, and a title and description for each fish page.
 - **A domain name** of its own instead of the sslip.io address, about $10 to 15 a year.
+  Search engines know the site by its address, so the sooner the better.
 
 ## Ideas
 
-- **"Why not this fish?"** Pick any fish and see what conflicts with the tank, and what would fix it.
-- **Filter and equipment.** Stocking advice that knows the filter's flow, and a heater size.
 - **Plants, shrimp and snails.** The biggest one, it needs a data source first.
 - **Water changes on a schedule.** Remind people when one is due, from the tank diary.

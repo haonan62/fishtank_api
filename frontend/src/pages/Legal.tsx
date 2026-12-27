@@ -1,3 +1,4 @@
+import { usePageTitle } from '../lib/usePageTitle'
 import type { ReactNode } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
@@ -5,6 +6,7 @@ import { useAuth } from '../auth/AuthContext'
 const CONTACT = 'https://github.com/haonan62/fishtank_api/issues'
 
 function Page({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
+  usePageTitle(title)
   return (
     <article className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-3xl">{title}</h1>
@@ -41,7 +43,7 @@ export function Privacy() {
           </li>
         )}
         <li>
-          <strong className="font-medium">Your tanks.</strong> A visitor's tank is removed 24 hours after its last change, a tank in an account stays until you remove it. Anyone with a share link can see that tank until you stop sharing it.
+          <strong className="font-medium">Your tanks.</strong> A visitor's tank is removed 24 hours after its last change, a tank in an account stays until you remove it. Anyone with a share link can see that tank until you stop sharing it, and an app you post the link in may show its name, your username and its fish as a preview.
         </li>
         <li>
           <strong className="font-medium">Your tank diaries</strong>: the water tests, water changes and notes you write down, and when you set up a tank if you follow the new tank guide. Only you can open them on the site, sharing a tank does not show its diary, and a diary is removed with its tank.

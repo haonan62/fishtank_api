@@ -55,8 +55,9 @@ function PickerRow({
       <button type="button" onClick={() => onOpen(fish)} className="min-w-0 flex-1 text-left">
         <span className="block truncate text-sm font-medium">{displayName(fish)}</span>
         {blocked ? (
-          <span className="block truncate text-xs text-danger" title={reason}>
-            {alarmTitle(reason, fish)}
+          <span className="flex gap-1 text-xs text-danger" title={reason}>
+            <span className="truncate">{alarmTitle(reason, fish)}</span>
+            <span className="shrink-0 underline">Why?</span>
           </span>
         ) : (
           <span className="block truncate text-xs text-muted">

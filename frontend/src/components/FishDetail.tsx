@@ -135,7 +135,8 @@ export function FishDetail({ fish, actions = true }: { fish: Fish; actions?: boo
 }
 
 // The detail as a panel sliding in from the right, over the page it was opened from
-export function FishPanel({ fish, onClose }: { fish: Fish | null; onClose: () => void }) {
+// children show above the fish, e.g. why it cannot join a tank
+export function FishPanel({ fish, onClose, children }: { fish: Fish | null; onClose: () => void; children?: ReactNode }) {
   useEffect(() => {
     if (!fish) return
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
@@ -163,6 +164,7 @@ export function FishPanel({ fish, onClose }: { fish: Fish | null; onClose: () =>
             ×
           </button>
         </div>
+        {children}
         <FishDetail fish={fish} />
       </aside>
     </div>

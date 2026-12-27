@@ -89,11 +89,20 @@ export interface Fishtank {
   // advice only, the api never refuses a fish because of these
   stocking: Stocking
   warnings: TankWarning[]
+  equipment: Equipment
   // set while the owner follows the new tank guide
   cycling_since: string | null
   created_at: string
   updated_at: string
   expires_at: string | null
+}
+
+// rules of thumb from fishtank/simulation/equipment.py
+export interface Equipment {
+  // flows in litres an hour, flow is null until the owner tells it
+  filter: { flow: number | null; times_per_hour: number | null; minimum_flow: number; maximum_flow: number }
+  // heaters is how many of watts each, 0 when the room is warm enough
+  heater: { room_temperature: number; water_temperature: number; heaters: number; watts: number }
 }
 
 export type StockingLevel = 'empty' | 'comfortable' | 'nearly full' | 'overstocked'
@@ -114,6 +123,7 @@ export type TankWarning =
   | { kind: 'overstocked'; message: string }
   | { kind: 'group'; fish_id: number; count: number; minimum: number; message: string }
   | { kind: 'room'; fish_id: number; minimum_length: number; message: string }
+  | { kind: 'filter'; message: string }
 
 export type Role = 'user' | 'admin'
 
@@ -133,6 +143,23 @@ export interface LoginAnswer {
 export interface Compatibility {
   compatible: number[]
   incompatible: { id: number; reason: string }[]
+}
+
+// a fish in the tank that keeps another one out, and every reason for it
+export interface Conflict {
+  fish_id: number
+  count: number
+  reasons: { kind: ConflictKind; message: string }[]
+}
+
+export type ConflictKind = 'temperature' | 'ph' | 'hardness' | 'own kind' | 'unknown temperament' | 'territorial' | 'attacks smaller'
+
+// what an owner can change about a tank
+export interface TankChanges {
+  name?: string | null
+  size?: TankSize
+  filter_flow?: number | null
+  room_temperature?: number | null
 }
 
 // the largest group of new species that can all join together, best first, any first part of it can be added at once

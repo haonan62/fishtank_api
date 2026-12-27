@@ -14,10 +14,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link, useNavigate, useParams } from 'react-router'
 
 import { ApiError, api } from '../api/client'
-import type { Compatibility, Fish, Fishtank, Suggestions, TankSize } from '../api/types'
+import type { Compatibility, Fish, Fishtank, Suggestions, TankChanges } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { Aquarium } from '../components/Aquarium'
 import { ShareDialog, skippedDetail } from '../components/ShareTank'
+import { EquipmentPanel } from '../components/EquipmentPanel'
 import { StockingPanel } from '../components/StockingPanel'
 import { FishArt } from '../components/FishArt'
 import { FishPanel } from '../components/FishDetail'
@@ -32,6 +33,7 @@ import {
   type Resident,
 } from '../components/TankParts'
 import { useToast } from '../components/Toasts'
+import { WhyNot } from '../components/WhyNot'
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorNotice, LoadingBlock, buttonClasses } from '../components/ui'
 import { useCatalogue } from '../lib/catalogue'
 import { alarmTitle, displayName } from '../lib/fish'
@@ -163,8 +165,9 @@ export function TankWorkspace() {
   const [history, setHistory] = useState<{ action: 'add' | 'remove'; ids: number[] }[]>([])
   useEffect(() => setHistory([]), [key])
 
+  // answers whether the tank changed
   const change = async (action: 'add' | 'remove', ids: number[], undoing = false) => {
-    if (!tank || ids.length === 0) return
+    if (!tank || ids.length === 0) return false
     setBusy(true)
     try {
       const updated = action === 'add' ? await api.addFish(tank.key, ids) : await api.removeFish(tank.key, ids)
@@ -172,13 +175,23 @@ export function TankWorkspace() {
       refreshCompatibility()
       if (undoing) setHistory((current) => current.slice(0, -1))
       else setHistory((current) => [...current.slice(-49), { action, ids }])
+      return true
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : String(reason)
       const refused = reason instanceof ApiError && (reason.status === 422 || reason.status === 409)
       if (refused) setAlarm((current) => current + 1)
       toast({ tone: 'danger', title: refused ? alarmTitle(message, byId.get(ids[0]!)) : 'Something went wrong', detail: message })
+      return false
     } finally {
       setBusy(false)
+    }
+  }
+
+  // takes the fish out that keep another one from joining, and adds that one
+  const makeRoom = async (fish: Fish, removedIds: number[]) => {
+    if ((await change('remove', removedIds)) && (await change('add', [fish.id]))) {
+      setOpenFish(null)
+      toast({ tone: 'success', title: `${displayName(fish)} joined the tank`, detail: 'Press Undo twice to bring the others back.' })
     }
   }
 
@@ -231,7 +244,7 @@ export function TankWorkspace() {
     else if (difference < 0) change('remove', Array(-difference).fill(fish.id))
   }
 
-  const update = async (changes: { name?: string | null; size?: TankSize }) => {
+  const update = async (changes: TankChanges) => {
     if (!tank) return
     try {
       setTank(await api.updateTank(tank.key, changes))
@@ -409,6 +422,7 @@ export function TankWorkspace() {
               onResize={() => setEditingSize(true)}
             />
             <WaterPanel residents={residents} />
+            <EquipmentPanel equipment={tank.equipment} onChange={update} />
             <CompanionPanel
               suggestions={suggestions}
               byId={byId}
@@ -421,8 +435,8 @@ export function TankWorkspace() {
               onOpen={setOpenFish}
             />
             <p className="px-1 text-xs leading-relaxed text-muted">
-              Fish that would not get along with everyone in the tank are greyed out in the list. Their reason shows below their
-              name.
+              Fish that would not get along with everyone in the tank are greyed out in the list. Press one to see every
+              reason, and what would make room for it.
             </p>
           </aside>
         </div>
@@ -453,7 +467,19 @@ export function TankWorkspace() {
         )}
       </DragOverlay>
 
-      <FishPanel fish={openFish} onClose={() => setOpenFish(null)} />
+      <FishPanel fish={openFish} onClose={() => setOpenFish(null)}>
+        {openFish && incompatible.has(openFish.id) && (
+          <WhyNot
+            tank={tank}
+            fish={openFish}
+            byId={byId}
+            candidates={catalogue.filter((entry) => !incompatible.has(entry.id))}
+            busy={busy}
+            onMakeRoom={makeRoom}
+            onOpen={setOpenFish}
+          />
+        )}
+      </FishPanel>
       {editingSize && <SizeDialog size={tank.size} onClose={() => setEditingSize(false)} onSave={(size) => update({ size })} />}
       {sharing && <ShareDialog tank={tank} onClose={() => setSharing(false)} onChange={setTank} />}
       <ConfirmDialog

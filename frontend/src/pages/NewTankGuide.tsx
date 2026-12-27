@@ -4,9 +4,11 @@ import { useAuth } from '../auth/AuthContext'
 import { Button, buttonClasses } from '../components/ui'
 import { GUIDE_STEPS } from '../lib/newTank'
 import { useBuildTank } from './Home'
+import { usePageTitle } from '../lib/usePageTitle'
 
 // How to get a new tank ready for fish, for everyone. The diary of a saved tank follows the same steps
 export function NewTankGuide() {
+  usePageTitle('Start a new tank')
   const { user } = useAuth()
   const { build, busy } = useBuildTank()
   return (
