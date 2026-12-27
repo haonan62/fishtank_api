@@ -78,12 +78,55 @@ export interface TankFish {
   count: number
 }
 
+export type SpeciesKind = 'plant' | 'shrimp' | 'snail'
+
+// a plant, shrimp or snail of the list in data/other_species.json
+export interface OtherSpecies {
+  key: string
+  kind: SpeciesKind
+  common_name: string
+  scientific_name: string
+  family_name: string
+  // cm, the height of a plant
+  size: number
+  minimum_temperature: number
+  maximum_temperature: number
+  minimum_ph: number
+  maximum_ph: number
+  // null when it is not known, or does not matter much as for plants
+  minimum_water_hardness: number | null
+  maximum_water_hardness: number | null
+  difficulty: 'easy' | 'medium' | 'hard'
+  // only plants have these three
+  light: 'low' | 'medium' | 'high' | null
+  growth: 'slow' | 'medium' | 'fast' | null
+  position: 'foreground' | 'midground' | 'background' | 'attached' | 'floating' | null
+  note: string | null
+  reference_url: string
+  picture: Omit<Picture, 'id'>
+}
+
+export interface SpeciesWarning {
+  kind: 'water' | 'eaten' | 'dug up'
+  message: string
+}
+
+// how many of them live in a tank, and what may go wrong for them there
+export interface TankSpecies {
+  key: string
+  kind: SpeciesKind
+  common_name: string
+  count: number
+  warnings: SpeciesWarning[]
+}
+
 export interface Fishtank {
   key: string
   name: string | null
   size: TankSize
   saved: boolean
   fish: TankFish[]
+  species: TankSpecies[]
   // set while the tank is shared read only at /shared/<share_token>
   share_token: string | null
   // advice only, the api never refuses a fish because of these
@@ -192,6 +235,7 @@ export interface SharedFishtank {
   owner: string | null
   size: TankSize
   fish: TankFish[]
+  species: TankSpecies[]
   stocking: Stocking
   warnings: TankWarning[]
   updated_at: string

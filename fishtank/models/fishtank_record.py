@@ -5,9 +5,12 @@ from peewee import *
 
 from fishtank.db import BaseModel, to_iso, utcnow
 from fishtank.models.fish import Fish
+from fishtank.models.other_species import ALL_SPECIES
 from fishtank.simulation.equipment import assess_equipment, filter_warnings
 from fishtank.simulation.fishtank import Fishtank
+from fishtank.simulation.other_species import species_warnings
 from fishtank.simulation.stocking import assess_stocking, tank_warnings
+from fishtank.simulation.water import all_animals
 from fishtank.models.user import User
 
 DEFAULT_SIZE = (100, 100, 30)
@@ -87,7 +90,7 @@ class FishtankRecord(BaseModel):
     def stop_sharing(self):
         self.share_token = None
 
-    # A new fishtank for owner (a visitor when None) with the same name, size and fish
+    # A new fishtank for owner (a visitor when None) with the same name, size, fish and other species
     # Retired fish cannot be added anymore, they are left out and returned, so the copy can say so
     # with_equipment copies the filter and room as well, for a copy of one's own tank
     def copy_for(self, owner, name=None, with_equipment=False):
@@ -104,6 +107,9 @@ class FishtankRecord(BaseModel):
                 rows.append({'fishtank': copy.id, 'fish': entry.fish.id, 'count': entry.count})
         if rows:
             FishtankFish.insert_many(rows).execute()
+        others = [{'fishtank': copy.id, 'species_key': species.key, 'count': count} for species, count in self.other_species()]
+        if others:
+            FishtankSpecies.insert_many(others).execute()
         return copy, skipped
 
     def size(self):
@@ -122,6 +128,19 @@ class FishtankRecord(BaseModel):
     def entries(self):
         return (FishtankFish.select(FishtankFish, Fish).join(Fish)
                 .where(FishtankFish.fishtank == self).order_by(Fish.id))
+
+    # The plants, shrimp and snails as (species, count), in the order of the list
+    # a species that has left the list is left out, nothing is known about it anymore
+    def other_species(self):
+        counts = dict(FishtankSpecies.select(FishtankSpecies.species_key, FishtankSpecies.count)
+                      .where(FishtankSpecies.fishtank == self).tuples())
+        return [(species, counts[key]) for key, species in ALL_SPECIES.items() if key in counts]
+
+    # 0 takes the species out
+    def set_other_species(self, species, count):
+        FishtankSpecies.delete().where((FishtankSpecies.fishtank == self) & (FishtankSpecies.species_key == species.key)).execute()
+        if count:
+            FishtankSpecies.insert(fishtank=self.id, species_key=species.key, count=count).execute()
 
     # the Fishtank simulation knows fish by scientific name
     def to_fishtank(self):
@@ -149,11 +168,15 @@ class FishtankRecord(BaseModel):
     def contents_dic(self, with_equipment=False):
         entries = list(self.entries())
         residents = [(entry.fish, entry.count) for entry in entries]
+        fish = [entry.fish for entry in entries]
+        others = self.other_species()
         stocking = assess_stocking(self.size(), residents)
         warnings = tank_warnings(self.size(), residents, stocking)
         contents = {}
         if with_equipment:
-            contents['equipment'] = assess_equipment(self.size(), residents, stocking, self.filter_flow, self.room_temperature)
+            # the heater keeps the shrimp and snails warm as well
+            animals = [(animal, 1) for animal in all_animals('temperature', fish, [species for species, _ in others if species.is_animal()])]
+            contents['equipment'] = assess_equipment(self.size(), animals, stocking, self.filter_flow, self.room_temperature)
             warnings += filter_warnings(self.size(), contents['equipment'])
         return {
             **contents,
@@ -161,6 +184,10 @@ class FishtankRecord(BaseModel):
             'size': {'length': self.length, 'width': self.width, 'height': self.height},
             'fish': [{'id': entry.fish.id, 'scientific_name': entry.fish.scientific_name,
                       'common_name': entry.fish.common_name, 'count': entry.count} for entry in entries],
+            # the plants, shrimp and snails, what is wrong for one of them never stops it from being added
+            'species': [{'key': species.key, 'kind': species.kind, 'common_name': species.common_name, 'count': count,
+                         'warnings': species_warnings(species, fish, [other for other, _ in others])}
+                        for species, count in others],
             # advice only, a fishtank can be crowded or keep a lonely schooling fish
             'stocking': stocking,
             'warnings': warnings,
@@ -176,3 +203,13 @@ class FishtankFish(BaseModel):
     class Meta:
         table_name = 'fishtank_fish'
         primary_key = CompositeKey('fishtank', 'fish')
+
+
+class FishtankSpecies(BaseModel):
+    fishtank = ForeignKeyField(FishtankRecord, backref='species_entries', column_name='fishtank_id', on_delete='CASCADE')
+    species_key = CharField()
+    count = IntegerField()
+
+    class Meta:
+        table_name = 'fishtank_species'
+        primary_key = CompositeKey('fishtank', 'species_key')

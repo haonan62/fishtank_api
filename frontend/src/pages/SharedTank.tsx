@@ -8,6 +8,7 @@ import { Aquarium } from '../components/Aquarium'
 import { FishArt } from '../components/FishArt'
 import { TemperamentBadge } from '../components/FishBadges'
 import { FishPanel } from '../components/FishDetail'
+import { OtherSpeciesList } from '../components/OtherSpecies'
 import { skippedDetail } from '../components/ShareTank'
 import { StockingPanel } from '../components/StockingPanel'
 import { WaterPanel, type Resident } from '../components/TankParts'
@@ -15,6 +16,7 @@ import { useToast } from '../components/Toasts'
 import { Button, EmptyState, ErrorNotice, LoadingBlock, buttonClasses } from '../components/ui'
 import { useCatalogue } from '../lib/catalogue'
 import { displayName } from '../lib/fish'
+import { countKinds, useOtherSpecies } from '../lib/otherSpecies'
 import { usePageTitle } from '../lib/usePageTitle'
 import { timeAgo } from '../lib/time'
 import { rememberVisitorTank, setLastTankKey } from '../lib/visitorTanks'
@@ -24,6 +26,7 @@ export function SharedTank() {
   const { token = '' } = useParams()
   const { user } = useAuth()
   const { byId, lookup } = useCatalogue()
+  const { species: allSpecies, byKey } = useOtherSpecies()
   const toast = useToast()
   const navigate = useNavigate()
   const [tank, setTank] = useState<SharedFishtank | null>(null)
@@ -57,6 +60,16 @@ export function SharedTank() {
       }),
     [tank, byId],
   )
+
+  const others = useMemo(
+    () =>
+      (tank?.species ?? []).flatMap((entry) => {
+        const species = byKey.get(entry.key)
+        return species ? [{ species, count: entry.count }] : []
+      }),
+    [tank, byKey],
+  )
+  const animals = useMemo(() => others.flatMap(({ species }) => (species.kind === 'plant' ? [] : [species])), [others])
 
   const copy = async () => {
     setCopying(true)
@@ -99,7 +112,8 @@ export function SharedTank() {
           <p className="text-sm text-muted">Shared {tank.owner ? `by ${tank.owner}` : 'tank'} · changed {timeAgo(tank.updated_at)}</p>
           <h1 className="mt-1 font-display text-3xl sm:text-4xl">{tank.name ?? 'A shared tank'}</h1>
           <p className="mt-1 text-sm text-muted">
-            {tank.size.length} × {tank.size.width} × {tank.size.height} cm · {tank.fish.length} species · {total} fish
+            {tank.size.length} × {tank.size.width} × {tank.size.height} cm · {tank.fish.length} species of fish · {total} fish
+            {tank.species.length > 0 && ` · ${countKinds(tank.species)}`}
           </p>
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -112,7 +126,7 @@ export function SharedTank() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
-          <Aquarium entries={residents} className="h-[20rem] sm:h-[26rem]" />
+          <Aquarium entries={residents} others={others} className="h-[20rem] sm:h-[26rem]" />
           <section className="rounded-2xl border border-line bg-surface p-5">
             <h2 className="font-display text-lg">In this tank</h2>
             {residents.length === 0 ? (
@@ -136,10 +150,11 @@ export function SharedTank() {
               </ul>
             )}
           </section>
+          {tank.species.length > 0 && <OtherSpeciesList entries={tank.species} species={allSpecies} />}
         </div>
         <aside className="space-y-6">
           <StockingPanel tank={tank} byId={byId} />
-          <WaterPanel residents={residents} />
+          <WaterPanel residents={residents} others={animals} />
         </aside>
       </div>
       <FishPanel fish={openFish} onClose={() => setOpenFish(null)} />

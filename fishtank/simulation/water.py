@@ -34,6 +34,22 @@ def fish_range(measure, fish):
     return minimum, maximum
 
 
+# the hardness a few snails need is not known
+def with_known_range(measure, residents):
+    return [fish for fish in residents if fish_range(measure, fish)[0] is not None]
+
+
+# The fish with the shrimp and snails that live with them. Nothing stops people from keeping those in water that does not
+# suit them, the ones that share no water with the fish and the others before them are left out then
+def all_animals(measure, fish, others):
+    together = list(fish)
+    for other in others:
+        if measure in LIMITS or not with_known_range(measure, [other]) or not together \
+                or good_range(measure, together + [other]) is not None:
+            together.append(other)
+    return together
+
+
 # The lowest and highest value that is good for all these fish, None when there is no such range: without fish,
 # or after an admin changed a fish so it no longer fits in with the others
 def good_range(measure, residents):
@@ -41,7 +57,9 @@ def good_range(measure, residents):
         return None
     if measure in LIMITS:
         return 0, LIMITS[measure]
-    ranges = [fish_range(measure, fish) for fish in residents]
+    ranges = [fish_range(measure, fish) for fish in with_known_range(measure, residents)]
+    if not ranges:
+        return None
     minimum, maximum = max(low for low, _ in ranges), min(high for _, high in ranges)
     return (minimum, maximum) if minimum <= maximum else None
 
@@ -57,6 +75,7 @@ def water_problem(measure, value, residents):
         if limit == 0:
             return '{} should be 0, change some of the water and test again tomorrow'.format(measure.capitalize())
         return '{} should be at most {} mg/l, a water change brings it down'.format(measure.capitalize(), limit)
+    residents = with_known_range(measure, residents)
     below = [fish for fish in residents if value < fish_range(measure, fish)[0]]
     above = [fish for fish in residents if value > fish_range(measure, fish)[1]]
     if not below and not above:
@@ -72,5 +91,5 @@ def water_problem(measure, value, residents):
     if good is not None:
         minimum, maximum = good
         needed = '{:g}{}'.format(minimum, unit) if minimum == maximum else '{:g} to {:g}{}'.format(minimum, maximum, unit)
-        message += ', all your fish are fine at {}'.format(needed)
+        message += ', all your animals are fine at {}'.format(needed)
     return message

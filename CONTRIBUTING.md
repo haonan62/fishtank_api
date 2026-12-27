@@ -94,6 +94,7 @@ frontend/                 the web ui
   public/icons/           the app icons, maskable.svg is the source of the full-bleed ones
   vite.config.ts          the build, and what the service worker keeps for offline use
 data/fish.db              the committed fish database, the app never writes to it
+data/other_species.json   the plants, shrimp and snails, read when the app starts
 deploy/nginx.conf         https in front of the app, see Deployment in README.md
 gunicorn.conf.py          the server settings in production
 BACKLOG.md                what comes after the launch
@@ -134,6 +135,9 @@ and tested without a web server.
   App databases that already exist pick up the step the next time the app starts.
   A step that rebuilds the `fish` or `fish_picture` table has to make its triggers again (version 11), without them the
   kept catalogue would go stale.
+- **Plants, shrimp and snails**: add them to `data/other_species.json`, no migration needed. Never change or reuse a `key`, tanks
+  store it. Look at the picture before you add it, and check that its licence allows showing it. What fish eat or dig up is in
+  `fishtank/simulation/other_species.py`.
 - **Fish data**: a change to `data/fish.db` reaches existing databases the next time the app starts, except where an admin
   changed the same value (`fishtank/catalogue_updates.py`). `data/fish.db` is binary, so two branches that both change it cannot be merged. Coordinate before
   changing it, and keep data changes in their own pull request. Data from FishBase and aqua-fish.net comes with

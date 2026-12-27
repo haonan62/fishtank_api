@@ -18,6 +18,7 @@ import { Home } from './pages/Home'
 import { Privacy, Terms } from './pages/Legal'
 import { NewTank, NotFound } from './pages/Misc'
 import { MyTanks } from './pages/MyTanks'
+import { OtherCatalogue } from './pages/OtherCatalogue'
 import { SharedTank } from './pages/SharedTank'
 import { NewTankGuide } from './pages/NewTankGuide'
 import { TankDiary } from './pages/TankDiary'
@@ -34,6 +35,9 @@ export function App() {
                 <Route index element={<Home />} />
                 <Route path="fish" element={<Catalogue />} />
                 <Route path="fish/:id" element={<FishPage />} />
+                <Route path="plants" element={<OtherCatalogue key="plant" kind="plant" />} />
+                <Route path="shrimp" element={<OtherCatalogue key="shrimp" kind="shrimp" />} />
+                <Route path="snails" element={<OtherCatalogue key="snail" kind="snail" />} />
                 <Route path="tanks/new" element={<NewTank />} />
                 <Route path="tanks/:key" element={<TankWorkspace />} />
                 <Route path="tanks/:key/diary" element={<TankDiary />} />

@@ -239,6 +239,18 @@ DELETE ip:5000/fishtank_api/fish/<id>/pictures/<picture id>   unlinks a picture
 The first picture of a fish, the oldest, is the one the catalogue shows
 ```
 
+### Plants, shrimp and snails
+
+A short list written by hand in `data/other_species.json`, no open dataset has the water they need. Each has a key, its
+kind (plant, shrimp or snail), the water it needs, how hard it is to keep, a page to compare with and a credited picture.
+They only bring advice: a fishtank takes any of them, and answers with what may go wrong for each one, water that does not
+suit it, fish that may eat it, or fish that may dig it up.
+```
+GET    ip:5000/fishtank_api/species                          every plant, shrimp and snail
+GET    ip:5000/fishtank_api/fishtanks/<key>/species          "warnings" for each of them in this fishtank, none when it fits in
+PUT    ip:5000/fishtank_api/fishtanks/<key>/species/<species key>   {"count": 0 to 500}, 0 takes them out
+```
+
 ### Fishtanks
 
 A fishtank is identified by its key, a random text that cannot be guessed
@@ -478,6 +490,8 @@ The data in data/fish.db is not covered by the MIT License:
 * Pictures with source "Wikimedia Commons", "iNaturalist" or "GBIF": only those under a licence that allows showing them with a
   credit (public domain, CC0, CC BY, CC BY-SA, GFDL, and on iNaturalist and GBIF also the non-commercial and no-derivatives
   Creative Commons licences), credited "author, licence, via source"
+* `data/other_species.json` was written for this project. Its values are what fishkeeping guides mostly agree on, compared with
+  the page each entry links to. Its pictures belong to their authors, under the licence next to each
 * Fish with data_source "aqua-fish.net" come from <https://en.aqua-fish.net/>, © Aqua-Fish.Net, all rights reserved
 
 ## Acknowledgments

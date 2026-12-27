@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 
 import { useAuth } from '../auth/AuthContext'
 import { useOnline } from '../lib/useOnline'
 import { AuthDialog } from './AuthDialog'
+import { CATALOGUE_PATHS } from './CatalogueTabs'
 import { buttonClasses } from './ui'
 
 export function Logo() {
@@ -81,6 +82,8 @@ function UserMenu() {
 export function Layout() {
   const { user, ready, openDialog } = useAuth()
   const online = useOnline()
+  // the plants, shrimp and snails are tabs of the same page
+  const inCatalogue = CATALOGUE_PATHS.includes(useLocation().pathname)
   return (
     <div className="flex min-h-dvh flex-col">
       {!online && (
@@ -92,8 +95,8 @@ export function Layout() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
           <Logo />
           <nav className="flex items-center gap-0.5 sm:ml-6 sm:gap-1">
-            <NavLink to="/fish" className={navClasses}>
-              Fish
+            <NavLink to="/fish" className={({ isActive }) => navClasses({ isActive: isActive || inCatalogue })}>
+              Catalogue
             </NavLink>
             <NavLink to="/my-tanks" className={navClasses}>
               My tanks
@@ -107,10 +110,10 @@ export function Layout() {
           <div className="ml-auto flex items-center gap-2">
             {ready && !user && (
               <>
-                <button type="button" onClick={() => openDialog('login')} className={buttonClasses('ghost', 'sm')}>
+                <button type="button" onClick={() => openDialog('login')} className={`${buttonClasses('ghost', 'sm')} whitespace-nowrap`}>
                   Log in
                 </button>
-                <button type="button" onClick={() => openDialog('register')} className={`${buttonClasses('primary', 'sm')} hidden sm:inline-flex`}>
+                <button type="button" onClick={() => openDialog('register')} className={`${buttonClasses('primary', 'sm')} whitespace-nowrap max-sm:hidden`}>
                   Sign up
                 </button>
               </>
@@ -142,7 +145,8 @@ export function Footer() {
           <a href="https://en.aqua-fish.net/" target="_blank" rel="noreferrer" className="underline hover:text-ink">
             aqua-fish.net
           </a>
-          . Photos from FishBase, Wikimedia Commons and iNaturalist, each credited to its photographer with its licence.
+          . Plants, shrimp and snails are our own list, made from fishkeeping guides. Photos from FishBase, Wikimedia Commons and
+          iNaturalist, each credited to its photographer with its licence.
         </p>
         <p className="mt-2">
           A non-commercial project.{' '}

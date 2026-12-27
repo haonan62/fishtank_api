@@ -10,9 +10,11 @@ import type {
   ImportResult,
   PictureInput,
   LoginAnswer,
+  OtherSpecies,
   Role,
   SharedFishtank,
   SkippedFish,
+  SpeciesWarning,
   Suggestions,
   TankChanges,
   TankSize,
@@ -179,6 +181,18 @@ export const api = {
   deleteFish: (id: number) => request<unknown>('DELETE', `/fish/${id}`),
   retireFish: (id: number) => request<{ fish: Fish }>('POST', `/fish/${id}/retire`).then((answer) => answer.fish),
   restoreFish: (id: number) => request<{ fish: Fish }>('POST', `/fish/${id}/restore`).then((answer) => answer.fish),
+
+  // the plants, shrimp and snails
+  listSpecies: () => request<{ species: OtherSpecies[] }>('GET', '/species').then((answer) => answer.species),
+  // what may go wrong for each of them in this tank
+  fittingSpecies: (key: string) =>
+    request<{ species: { key: string; warnings: SpeciesWarning[] }[] }>('GET', `/fishtanks/${encodeURIComponent(key)}/species`).then(
+      (answer) => answer.species,
+    ),
+  setSpecies: (key: string, speciesKey: string, count: number) =>
+    request<{ fishtank: Fishtank }>('PUT', `/fishtanks/${encodeURIComponent(key)}/species/${encodeURIComponent(speciesKey)}`, { count }).then(
+      (answer) => answer.fishtank,
+    ),
 
   createTank: (options: { name?: string; size?: TankSize } = {}) =>
     request<{ fishtank: Fishtank }>('POST', '/fishtanks', options).then((answer) => answer.fishtank),

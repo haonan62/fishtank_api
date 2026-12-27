@@ -95,7 +95,7 @@ class PagesTest(ApiTestCase):
         sitemap = self.client.get('/sitemap.xml')
         self.assertEqual(sitemap.mimetype, 'application/xml')
         addresses = re.findall('<loc>(.*?)</loc>', sitemap.get_data(as_text=True))
-        self.assertEqual(len(addresses), 5 + Fish.select().where(Fish.retired_at.is_null()).count())
+        self.assertEqual(len(addresses), 8 + Fish.select().where(Fish.retired_at.is_null()).count())
         self.assertIn('https://fish.test/', addresses)
         self.assertNotIn('https://fish.test/fish/84', addresses)
 

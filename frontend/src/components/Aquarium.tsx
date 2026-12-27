@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
-import type { Fish } from '../api/types'
+import type { Fish, OtherSpecies } from '../api/types'
 import { displayName, tankLevel, type TankLevel } from '../lib/fish'
 import { FishArt } from './FishArt'
+import { SpeciesArt } from './SpeciesArt'
 
 export interface AquariumEntry {
   fish: Fish
+  count: number
+}
+
+export interface AquariumSpecies {
+  species: OtherSpecies
   count: number
 }
 
@@ -18,6 +24,11 @@ const LEVEL_BANDS: Record<TankLevel, [number, number]> = {
 // a tank of hundreds of fish would be a blur, a few of each species give the picture
 const MAX_DRAWN_PER_SPECIES = 4
 
+// plants, shrimp and snails stand on the sand, more would not leave the fish in view
+const MAX_SPECIES_DRAWN = 18
+// share of the tank's width
+const SPECIES_WIDTHS = { plant: 0.07, shrimp: 0.045, snail: 0.035 }
+
 // a stable pseudo random number per fish, so the fish keep their place when the tank changes
 function seeded(seed: number) {
   const value = Math.sin(seed * 9301 + 49297) * 233280
@@ -26,11 +37,13 @@ function seeded(seed: number) {
 
 export function Aquarium({
   entries,
+  others = [],
   className = '',
   decorative = false,
   overlay,
 }: {
   entries: AquariumEntry[]
+  others?: AquariumSpecies[]
   className?: string
   decorative?: boolean
   overlay?: ReactNode
@@ -48,6 +61,17 @@ export function Aquarium({
   const drawn = entries.flatMap(({ fish, count }) =>
     Array.from({ length: Math.min(count, MAX_DRAWN_PER_SPECIES) }, (_, index) => ({ fish, index })),
   )
+  const standing = others
+    .flatMap(({ species, count }, position) =>
+      Array.from({ length: Math.min(count, MAX_DRAWN_PER_SPECIES) }, (_, index) => ({ species, index, seed: (position + 1) * 31 + index * 13 })),
+    )
+    // one of each before the second of any
+    .sort((a, b) => a.index - b.index)
+    .slice(0, MAX_SPECIES_DRAWN)
+  const named = [
+    ...entries.map((entry) => `${entry.count} ${displayName(entry.fish)}`),
+    ...others.map((entry) => `${entry.count} ${entry.species.common_name}`),
+  ]
   const fishWidth = Math.max(44, Math.min(72, width / 9))
 
   return (
@@ -58,8 +82,8 @@ export function Aquarium({
       aria-label={
         decorative
           ? undefined
-          : entries.length
-            ? `A tank with ${entries.map((entry) => `${entry.count} ${displayName(entry.fish)}`).join(', ')}`
+          : named.length
+            ? `A tank with ${named.join(', ')}`
             : 'An empty tank'
       }
       className={`relative overflow-hidden rounded-3xl border border-white/40 shadow-[var(--shadow-card)] ${className}`}
@@ -77,6 +101,22 @@ export function Aquarium({
       </svg>
       {/* sand */}
       <div className="absolute inset-x-0 bottom-0 h-[12%] rounded-b-3xl bg-sand" style={{ boxShadow: 'inset 0 6px 12px rgb(0 0 0 / 0.08)' }} />
+      {standing.map(({ species, index, seed }) => {
+        const floating = species.position === 'floating'
+        const size = Math.max(species.kind === 'plant' ? 34 : 22, width * SPECIES_WIDTHS[species.kind])
+        const style: CSSProperties = {
+          left: `${4 + seeded(seed) * 86}%`,
+          width: size,
+          // a floating plant hangs its leaves from the surface
+          ...(floating ? { top: -size / 3 } : { bottom: `${3 + seeded(seed + 1) * 7}%` }),
+          transform: floating ? 'scaleY(-0.5)' : seeded(seed + 2) > 0.5 ? 'scaleX(-1)' : undefined,
+        }
+        return (
+          <div key={`${species.key}-${index}`} className="absolute" style={style} title={species.common_name}>
+            <SpeciesArt kind={species.kind} className="block w-full drop-shadow-[0_2px_2px_rgba(0,0,0,0.15)]" />
+          </div>
+        )
+      })}
       {/* bubbles */}
       {[0.15, 0.55, 0.82].map((left, index) => (
         <span

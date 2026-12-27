@@ -45,12 +45,12 @@ export default defineConfig({
           {
             // the catalogue: fresh when online, the last one seen when offline
             // workbox only matches a regular expression to another site when it matches from the start, so this stays on ours
-            urlPattern: /\/fishtank_api\/fish$/,
+            urlPattern: /\/fishtank_api\/(fish|species)$/,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'catalogue',
               networkTimeoutSeconds: 5,
-              expiration: { maxEntries: 2 },
+              expiration: { maxEntries: 4 },
               cacheableResponse: { statuses: [200] },
             },
           },

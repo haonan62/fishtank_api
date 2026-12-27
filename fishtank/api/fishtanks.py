@@ -7,8 +7,10 @@ from fishtank.models.fish import Fish, FishPicture
 from fishtank.models.rate_limit import VISITOR_TANKS_PER_IP
 from fishtank.simulation.errors import FishError
 from fishtank.models.fishtank_record import DEFAULT_SIZE, FishtankRecord
+from fishtank.models.other_species import ALL_SPECIES
 from fishtank.simulation.conflicts import explain_conflicts
 from fishtank.simulation.fishdao import Fishdao
+from fishtank.simulation.other_species import species_warnings
 from fishtank.simulation.suggestions import rank_companions
 
 blueprint = Blueprint('fishtanks', __name__)
@@ -18,6 +20,7 @@ SIZE_DIMENSIONS = ('length', 'width', 'height')
 SIZE_MAX = 10000
 FILTER_FLOW_MAX = 1000000
 ROOM_TEMPERATURE_MAX = 40
+SPECIES_COUNT_MAX = 500
 SUGGESTION_LIMIT = 12
 SUGGESTION_LIMIT_MAX = 50
 # seconds the search for companions may take, the whole catalogue takes about 1.5 s
@@ -168,6 +171,45 @@ def operate_fishtank(key, action):
             raise ApiError(str(e), 422)
 
         record.store_fish(fishtank)
+        record.touch()
+        record.save()
+    return success(fishtank=record.to_dic())
+
+
+# every plant, shrimp and snail there is, the list is short and only changes with a new version of the app
+@blueprint.route('/species')
+def list_species():
+    response, _ = success(species=[species.to_dic() for species in ALL_SPECIES.values()])
+    response.headers['Cache-Control'] = 'no-cache'
+    response.add_etag()
+    return response.make_conditional(request)
+
+
+# how well each plant, shrimp and snail would do in the fishtank now, no warnings means it fits in well
+@blueprint.route('/fishtanks/<key>/species')
+def fitting_species(key):
+    record = find_fishtank(key)
+    fish = [entry.fish for entry in record.entries()]
+    others = [other for other, _ in record.other_species()]
+    return success(species=[{'key': species.key, 'warnings': species_warnings(species, fish, others)}
+                            for species in ALL_SPECIES.values()])
+
+
+# Sets how many of a plant, shrimp or snail live in the fishtank, body: {"count": number}, 0 takes them out
+# Nothing is refused because of the fish, the warnings in the answer say what may go wrong
+@blueprint.route('/fishtanks/<key>/species/<species_key>', methods=['PUT'])
+def set_species(key, species_key):
+    payload = json_body()
+    reject_unknown_fields(payload, {'count'})
+    count = payload.get('count')
+    if not is_integer(count) or not 0 <= count <= SPECIES_COUNT_MAX:
+        raise ApiError('count must be a whole number from 0 to {}'.format(SPECIES_COUNT_MAX), field='count')
+    with database.atomic('IMMEDIATE'):
+        record = find_fishtank(key)
+        species = ALL_SPECIES.get(species_key)
+        if species is None:
+            raise ApiError('no such species', 404)
+        record.set_other_species(species, count)
         record.touch()
         record.save()
     return success(fishtank=record.to_dic())

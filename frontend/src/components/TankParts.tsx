@@ -2,9 +2,10 @@ import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 
 import type { Fish, Fishtank, Suggestions, TankSize } from '../api/types'
-import { alarmTitle, displayName, formatRange, waterConditions } from '../lib/fish'
+import { alarmTitle, displayName, formatRange, waterConditions, type Range, type WaterNeeds } from '../lib/fish'
 import { timeLeft } from '../lib/time'
 import { tankTitle } from '../lib/useMyTanks'
+import { CountStepper } from './CountStepper'
 import { FishArt } from './FishArt'
 import { TemperamentBadge } from './FishBadges'
 import { EMPTY_FILTER, FishFilters, filterFish, type FishFilter } from './FishFilters'
@@ -149,50 +150,6 @@ export function FishPicker({
 
 // --- the fish in the tank ---
 
-function CountStepper({ resident, busy, onChange }: { resident: Resident; busy: boolean; onChange: (count: number) => void }) {
-  const [draft, setDraft] = useState(String(resident.count))
-  useEffect(() => setDraft(String(resident.count)), [resident.count])
-
-  // typing a number changes the tank in one go, all of the new fish are checked together
-  const commit = () => {
-    const count = Math.round(Number(draft))
-    if (!Number.isFinite(count) || count < 0 || count === resident.count) setDraft(String(resident.count))
-    else onChange(Math.min(count, 500))
-  }
-
-  return (
-    <div className="flex items-center rounded-full border border-line">
-      <button
-        type="button"
-        onClick={() => onChange(resident.count - 1)}
-        disabled={busy}
-        aria-label={`One ${displayName(resident.fish)} less`}
-        className="size-8 rounded-l-full text-lg leading-none hover:bg-surface-2 disabled:opacity-50"
-      >
-        −
-      </button>
-      <input
-        value={draft}
-        inputMode="numeric"
-        onChange={(event) => setDraft(event.target.value.replace(/\D/g, ''))}
-        onBlur={commit}
-        onKeyDown={(event) => event.key === 'Enter' && (event.target as HTMLInputElement).blur()}
-        aria-label={`Number of ${displayName(resident.fish)}`}
-        className="h-8 w-10 bg-transparent text-center text-sm tabular-nums focus:outline-none"
-      />
-      <button
-        type="button"
-        onClick={() => onChange(resident.count + 1)}
-        disabled={busy || resident.fish.retired}
-        aria-label={`One more ${displayName(resident.fish)}`}
-        className="size-8 rounded-r-full text-lg leading-none hover:bg-surface-2 disabled:opacity-50"
-      >
-        +
-      </button>
-    </div>
-  )
-}
-
 function ResidentRow({
   resident,
   busy,
@@ -226,7 +183,13 @@ function ResidentRow({
           {resident.fish.retired && <Badge>Retired</Badge>}
         </span>
       </button>
-      <CountStepper resident={resident} busy={busy} onChange={(count) => onCount(resident.fish, count)} />
+      <CountStepper
+        name={displayName(resident.fish)}
+        count={resident.count}
+        busy={busy}
+        canAdd={!resident.fish.retired}
+        onChange={(count) => onCount(resident.fish, count)}
+      />
       <button
         type="button"
         onClick={() => onCount(resident.fish, 0)}
@@ -276,7 +239,7 @@ export function ResidentList({
 
 // --- the water every fish is happy in ---
 
-function Condition({ label, value, low, high, scale, icon }: { label: string; value: string; low: number; high: number; scale: [number, number]; icon: ReactNode }) {
+function Condition({ label, range, unit, digits, scale, icon }: { label: string; range: Range | null; unit: string; digits?: number; scale: [number, number]; icon: ReactNode }) {
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between gap-3">
@@ -284,15 +247,23 @@ function Condition({ label, value, low, high, scale, icon }: { label: string; va
           <span aria-hidden>{icon}</span>
           {label}
         </span>
-        <span className="font-display text-xl tabular-nums">{value}</span>
+        {range ? (
+          <span className="font-display text-xl tabular-nums">{formatRange(range, unit, digits)}</span>
+        ) : (
+          <span className="text-sm text-muted">Nothing suits all</span>
+        )}
       </div>
-      <RangeBar min={low} max={high} scale={scale} highlight={[low, high]} />
+      {range && <RangeBar min={range.min} max={range.max} scale={scale} highlight={[range.min, range.max]} />}
     </div>
   )
 }
 
-export function WaterPanel({ residents }: { residents: Resident[] }) {
-  const water = waterConditions(residents.map((resident) => resident.fish))
+// others are the shrimp and snails in the tank
+export function WaterPanel({ residents, others }: { residents: Resident[]; others: WaterNeeds[] }) {
+  const water = waterConditions(
+    residents.map((resident) => resident.fish),
+    others,
+  )
   return (
     <section className="rounded-2xl border border-line bg-surface p-5">
       <h2 className="font-display text-lg">Water to keep</h2>
@@ -300,11 +271,14 @@ export function WaterPanel({ residents }: { residents: Resident[] }) {
         <p className="mt-3 text-sm text-muted">Add fish to see the water they all need.</p>
       ) : (
         <>
-          <p className="mt-1 mb-5 text-sm text-muted">What every fish in this tank is happy with.</p>
+          <p className="mt-1 mb-5 text-sm text-muted">
+            What every {others.length === 0 ? 'fish' : 'animal'} in this tank is happy with.
+            {water.leftOut && ' Some shrimp or snails need other water, they are left out here.'}
+          </p>
           <div className="space-y-5">
-            <Condition label="Temperature" icon="🌡" value={formatRange(water.temperature, ' °C')} low={water.temperature.min} high={water.temperature.max} scale={[10, 40]} />
-            <Condition label="pH" icon="⚗" value={formatRange(water.ph, '', 1)} low={water.ph.min} high={water.ph.max} scale={[4, 10]} />
-            <Condition label="Hardness" icon="◈" value={formatRange(water.hardness, ' dGH')} low={water.hardness.min} high={water.hardness.max} scale={[0, 40]} />
+            <Condition label="Temperature" icon="🌡" range={water.temperature} unit=" °C" scale={[10, 40]} />
+            <Condition label="pH" icon="⚗" range={water.ph} unit="" digits={1} scale={[4, 10]} />
+            {(water.hardness || residents.length > 0) && <Condition label="Hardness" icon="◈" range={water.hardness} unit=" dGH" scale={[0, 40]} />}
           </div>
         </>
       )}

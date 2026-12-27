@@ -8,6 +8,7 @@ from flask import Response, request
 
 from fishtank.models.fish import Fish
 from fishtank.models.fishtank_record import FishtankRecord
+from fishtank.models.other_species import KINDS, PLANT, SHRIMP, SNAIL
 from fishtank.simulation.conflicts import range_text
 from fishtank.simulation.stocking import display_name
 
@@ -19,10 +20,15 @@ DESCRIPTION_MAX_LENGTH = 300
 # how many species the preview of a shared tank names
 SPECIES_NAMED = 4
 
+KIND_NAMES = {PLANT: 'plants', SHRIMP: 'shrimp', SNAIL: 'snails'}
+
 # path: (title, description), the pages search engines may list besides the fish
 PUBLIC_PAGES = {
     '': (DEFAULT_TITLE, DEFAULT_DESCRIPTION),
     'fish': ('All fish · Fishtank', 'Search over a thousand tropical fish by name, family, temperament or the water they need.'),
+    'plants': ('Aquarium plants · Fishtank', 'Popular aquarium plants with the light and water they need, and which fish leave them alone.'),
+    'shrimp': ('Aquarium shrimp · Fishtank', 'Freshwater shrimp for the aquarium, the water they need, and which fish would eat them.'),
+    'snails': ('Aquarium snails · Fishtank', 'Freshwater snails for the aquarium, the water they need, and which fish would eat them.'),
     'guide': ('Start a new tank · Fishtank', 'Get the water of a new tank ready before the fish arrive, step by step.'),
     'privacy': ('Privacy · Fishtank', 'What Fishtank keeps about you, and for how long.'),
     'terms': ('Terms · Fishtank', 'The terms of using Fishtank, and where its data and photos come from.'),
@@ -83,6 +89,8 @@ def shared_page(token):
     named = ['{} {}'.format(entry.count, display_name(entry.fish)) for entry in entries[:SPECIES_NAMED]]
     if len(entries) > SPECIES_NAMED:
         named.append('{} more species'.format(len(entries) - SPECIES_NAMED))
+    kinds = {species.kind for species, _ in record.other_species()}
+    named += [KIND_NAMES[kind] for kind in KINDS if kind in kinds]
     litres = record.length * record.width * record.height / 1000
     description = '{:,.0f} litres, {}.'.format(litres, ', '.join(named) if named else 'no fish yet')
     if record.owner_id is not None:
