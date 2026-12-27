@@ -135,6 +135,7 @@ export interface Fishtank {
   equipment: Equipment
   // set while the owner follows the new tank guide
   cycling_since: string | null
+  water_change_schedule: WaterChangeSchedule | null
   created_at: string
   updated_at: string
   expires_at: string | null
@@ -317,6 +318,20 @@ export interface Diary {
   }[]
   // null unless the owner follows the new tank guide
   guide: Guide | null
+  water_change_schedule: WaterChangeSchedule | null
+}
+
+// due_at is null while the tank follows the new tank guide, it should not get a water change then
+export interface WaterChangeSchedule {
+  days: number
+  due_at: string | null
+}
+
+export interface Reminder {
+  key: string
+  name: string | null
+  days: number
+  due_at: string
 }
 
 export type GuideStep = 'dose' | 'ammonia' | 'nitrite' | 'proof' | 'ready'

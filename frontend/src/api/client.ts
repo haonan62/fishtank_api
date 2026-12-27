@@ -9,6 +9,7 @@ import type {
   Fishtank,
   ImportResult,
   PictureInput,
+  Reminder,
   LoginAnswer,
   OtherSpecies,
   Role,
@@ -235,6 +236,9 @@ export const api = {
   // since is when the tank was set up, now when it is left out
   startGuide: (key: string, since?: string) =>
     request<Diary>('POST', `/fishtanks/${encodeURIComponent(key)}/diary/guide`, since === undefined ? {} : { since }),
+  setSchedule: (key: string, days: number) => request<Diary>('PUT', `/fishtanks/${encodeURIComponent(key)}/diary/schedule`, { days }),
+  removeSchedule: (key: string) => request<Diary>('DELETE', `/fishtanks/${encodeURIComponent(key)}/diary/schedule`),
+  listReminders: () => request<{ reminders: Reminder[] }>('GET', '/reminders').then((answer) => answer.reminders),
   stopGuide: (key: string) => request<Diary>('DELETE', `/fishtanks/${encodeURIComponent(key)}/diary/guide`),
 
   listUsers: () => request<{ users: User[] }>('GET', '/users').then((answer) => answer.users),

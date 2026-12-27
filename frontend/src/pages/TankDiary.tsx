@@ -7,16 +7,21 @@ import { useAuth } from '../auth/AuthContext'
 import { GuidePanel, StartGuideDialog } from '../components/GuidePanel'
 import { useToast } from '../components/Toasts'
 import { Button, ConfirmDialog, EmptyState, ErrorNotice, LoadingBlock, Modal, TextField, buttonClasses } from '../components/ui'
+import { SchedulePanel } from '../components/WaterChangeSchedule'
 import { WaterChart } from '../components/WaterChart'
 import { MEASURES, draftOf, formatValue, pointsOf, readDraft, toLocalInput, type DiaryDraft, type DraftErrors } from '../lib/diary'
+import { remindersChanged } from '../lib/reminders'
 import { timeAgo } from '../lib/time'
 import { forgetVisitorTank } from '../lib/visitorTanks'
 
 const ENTRIES_SHOWN = 20
+// percent, for a first water change
+const USUAL_WATER_CHANGE = 25
 
-function EntryDialog({ entry, onClose, onSave }: { entry: DiaryEntry | null; onClose: () => void; onSave: (input: DiaryInput) => Promise<void> }) {
+// waterChange fills in the percentage of a new entry, for a water change that was due
+function EntryDialog({ entry, waterChange, onClose, onSave }: { entry: DiaryEntry | null; waterChange?: number; onClose: () => void; onSave: (input: DiaryInput) => Promise<void> }) {
   const [original] = useState(() => draftOf(entry))
-  const [draft, setDraft] = useState<DiaryDraft>(original)
+  const [draft, setDraft] = useState<DiaryDraft>(waterChange === undefined ? original : { ...original, water_change: String(waterChange) })
   const [errors, setErrors] = useState<DraftErrors>({})
   const [busy, setBusy] = useState(false)
   const noteId = useId()
@@ -139,7 +144,7 @@ export function TankDiary() {
   const [missing, setMissing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<Measure | null>(null)
-  const [editing, setEditing] = useState<DiaryEntry | 'new' | null>(null)
+  const [editing, setEditing] = useState<DiaryEntry | 'new' | 'water change' | null>(null)
   const [removing, setRemoving] = useState<DiaryEntry | null>(null)
   const [busy, setBusy] = useState(false)
   const [showAll, setShowAll] = useState(false)
@@ -177,14 +182,16 @@ export function TankDiary() {
   const closeStart = useCallback(() => setStartingGuide(false), [])
 
   const saveEntry = async (input: DiaryInput) => {
-    setDiary(editing === 'new' ? await api.addDiaryEntry(key, input) : await api.updateDiaryEntry(key, (editing as DiaryEntry).id, input))
+    setDiary(typeof editing === 'object' && editing ? await api.updateDiaryEntry(key, editing.id, input) : await api.addDiaryEntry(key, input))
     setEditing(null)
+    remindersChanged()
   }
   const removeEntry = async () => {
     if (!removing) return
     setBusy(true)
     try {
       setDiary(await api.removeDiaryEntry(key, removing.id))
+      remindersChanged()
       setRemoving(null)
     } catch (reason) {
       toast({ tone: 'danger', title: 'Could not remove the entry', detail: reason instanceof Error ? reason.message : undefined })
@@ -192,8 +199,13 @@ export function TankDiary() {
       setBusy(false)
     }
   }
+  const schedule = async (days: number | null) => {
+    setDiary(days === null ? await api.removeSchedule(key) : await api.setSchedule(key, days))
+    remindersChanged()
+  }
   const startGuide = async (since: string | undefined) => {
     setDiary(await api.startGuide(key, since))
+    remindersChanged()
     setStartingGuide(false)
   }
   const stopGuide = async () => {
@@ -201,6 +213,7 @@ export function TankDiary() {
     setBusy(true)
     try {
       setDiary(await api.stopGuide(key))
+      remindersChanged()
       setStoppingGuide(false)
       if (ready) toast({ tone: 'success', title: 'Your tank is ready', detail: 'Keep testing after each new group of fish.' })
     } catch (reason) {
@@ -292,6 +305,9 @@ export function TankDiary() {
             onStop={() => (diary.guide!.step === 'ready' ? stopGuide() : setStoppingGuide(true))}
           />
         </div>
+      )}
+      {diary && (diary.water_change_schedule || !diary.guide) && (
+        <SchedulePanel schedule={diary.water_change_schedule} onSchedule={schedule} onWriteDown={() => setEditing('water change')} />
       )}
       {!diary ? (
         <EmptyState
@@ -389,7 +405,14 @@ export function TankDiary() {
         </div>
       )}
 
-      {editing && <EntryDialog entry={editing === 'new' ? null : editing} onClose={closeEntry} onSave={saveEntry} />}
+      {editing && (
+        <EntryDialog
+          entry={typeof editing === 'object' ? editing : null}
+          waterChange={editing === 'water change' ? (lastChange?.water_change ?? USUAL_WATER_CHANGE) : undefined}
+          onClose={closeEntry}
+          onSave={saveEntry}
+        />
+      )}
       {startingGuide && <StartGuideDialog onClose={closeStart} onStart={startGuide} />}
       <ConfirmDialog
         open={stoppingGuide}

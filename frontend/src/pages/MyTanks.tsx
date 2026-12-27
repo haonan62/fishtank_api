@@ -6,9 +6,11 @@ import type { Fishtank } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { FishArt } from '../components/FishArt'
 import { useToast } from '../components/Toasts'
+import { WaterChangeBadge } from '../components/WaterChangeSchedule'
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorNotice, LoadingBlock } from '../components/ui'
 import { useCatalogue } from '../lib/catalogue'
 import { displayName } from '../lib/fish'
+import { remindersChanged } from '../lib/reminders'
 import { timeAgo, timeLeft } from '../lib/time'
 import { tankTitle, useMyTanks } from '../lib/useMyTanks'
 import { forgetVisitorTank } from '../lib/visitorTanks'
@@ -34,6 +36,9 @@ function TankCard({ tank, onRemove }: { tank: Fishtank; onRemove: (tank: Fishtan
           <h2 className="truncate font-medium group-hover:text-brand-strong">{tankTitle(tank)}</h2>
           {!tank.saved && <Badge tone="warn">Not saved</Badge>}
         </div>
+        <p className="mt-1 empty:hidden">
+          <WaterChangeBadge schedule={tank.water_change_schedule} />
+        </p>
         <p className="mt-1 truncate text-sm text-muted">
           {tank.fish.length === 0
             ? 'No fish yet'
@@ -70,6 +75,7 @@ export function MyTanks() {
     try {
       await api.deleteTank(removing.key)
       forgetVisitorTank(removing.key)
+      remindersChanged()
       toast({ tone: 'info', title: `${tankTitle(removing)} was removed` })
       reload()
     } catch (reason) {

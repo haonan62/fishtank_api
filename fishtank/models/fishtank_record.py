@@ -40,6 +40,9 @@ class FishtankRecord(BaseModel):
     # for the equipment advice, null when not told: litres an hour, and the coldest the room gets in °C
     filter_flow = IntegerField(null=True)
     room_temperature = IntegerField(null=True)
+    # the water change schedule: every how many days, and when it was set, null without one
+    water_change_days = IntegerField(null=True)
+    water_change_since = DateTimeField(null=True)
 
     class Meta:
         table_name = 'fishtank'
@@ -119,6 +122,18 @@ class FishtankRecord(BaseModel):
         self.owner = owner
         self.expires_at = None
 
+    # When the next water change is due: counted from the last one in the diary, from the start of the schedule without any
+    # A tank that follows the new tank guide waits, a water change would take out the ammonia its bacteria live on
+    def water_change_schedule(self):
+        from fishtank.models.diary import DiaryEntry
+        if self.water_change_days is None:
+            return None
+        due_at = None
+        if self.cycling_since is None:
+            last = DiaryEntry.of(self).where(DiaryEntry.water_change.is_null(False)).first()
+            due_at = (last.logged_at if last else self.water_change_since) + timedelta(days=self.water_change_days)
+        return {'days': self.water_change_days, 'due_at': to_iso(due_at)}
+
     # every change keeps a visitor's fishtank alive for another lifetime
     def touch(self):
         self.updated_at = utcnow()
@@ -158,7 +173,9 @@ class FishtankRecord(BaseModel):
 
     def to_dic(self):
         return {'key': self.key, **self.contents_dic(with_equipment=True), 'saved': self.is_saved(), 'share_token': self.share_token,
-                'cycling_since': to_iso(self.cycling_since), 'created_at': to_iso(self.created_at), 'expires_at': to_iso(self.expires_at)}
+                'cycling_since': to_iso(self.cycling_since),
+                'water_change_schedule': self.water_change_schedule(),
+                'created_at': to_iso(self.created_at), 'expires_at': to_iso(self.expires_at)}
 
     # what a shared fishtank shows: no key, no equipment, nothing that changes it
     def shared_dic(self):

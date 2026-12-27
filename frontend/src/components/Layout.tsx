@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 
 import { useAuth } from '../auth/AuthContext'
+import { useDueCount } from '../lib/reminders'
 import { useOnline } from '../lib/useOnline'
 import { AuthDialog } from './AuthDialog'
 import { CATALOGUE_PATHS } from './CatalogueTabs'
@@ -82,6 +83,7 @@ function UserMenu() {
 export function Layout() {
   const { user, ready, openDialog } = useAuth()
   const online = useOnline()
+  const due = useDueCount()
   // the plants, shrimp and snails are tabs of the same page
   const inCatalogue = CATALOGUE_PATHS.includes(useLocation().pathname)
   return (
@@ -100,6 +102,15 @@ export function Layout() {
             </NavLink>
             <NavLink to="/my-tanks" className={navClasses}>
               My tanks
+              {due > 0 && (
+                <span
+                  className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-warn-soft px-1.5 text-xs font-semibold text-warn"
+                  title={`${due} ${due === 1 ? 'tank is' : 'tanks are'} due for a water change`}
+                >
+                  {due}
+                  <span className="sr-only"> due for a water change</span>
+                </span>
+              )}
             </NavLink>
             {user?.role === 'admin' && (
               <NavLink to="/admin" className={navClasses}>

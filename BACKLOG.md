@@ -54,4 +54,5 @@ website (App Store guideline 4.2), React Native (Expo) is the fallback, it reuse
 
 ## Ideas
 
-- **Water changes on a schedule.** Remind people when one is due, from the tank diary.
+- **Water change reminders outside the site.** They only show on Fishtank for now. An email needs an email provider,
+  a notification needs web push or the phone apps, a calendar file would work without either.

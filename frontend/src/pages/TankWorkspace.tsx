@@ -34,12 +34,14 @@ import {
   type Resident,
 } from '../components/TankParts'
 import { useToast } from '../components/Toasts'
+import { WaterChangeBadge } from '../components/WaterChangeSchedule'
 import { WhyNot } from '../components/WhyNot'
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorNotice, LoadingBlock, buttonClasses } from '../components/ui'
 import { useCatalogue } from '../lib/catalogue'
 import { alarmTitle, displayName } from '../lib/fish'
 import { countKinds, useOtherSpecies } from '../lib/otherSpecies'
 import { useMediaQuery } from '../lib/useMediaQuery'
+import { remindersChanged } from '../lib/reminders'
 import { forgetVisitorTank, rememberVisitorTank, setLastTankKey } from '../lib/visitorTanks'
 import { useBuildTank } from './Home'
 
@@ -295,6 +297,7 @@ export function TankWorkspace() {
     setBusy(true)
     try {
       await api.deleteTank(tank.key)
+      remindersChanged()
       forgetVisitorTank(tank.key)
       toast({ tone: 'info', title: `${tank.name ?? 'The tank'} was removed` })
       navigate('/my-tanks')
@@ -376,6 +379,9 @@ export function TankWorkspace() {
               <Badge tone="brand">Getting ready for fish</Badge>
             </Link>
           )}
+          <Link to={`/tanks/${tank.key}/diary`} className="empty:hidden">
+            <WaterChangeBadge schedule={tank.water_change_schedule} />
+          </Link>
           <div className="ml-auto flex flex-wrap gap-2">
             <Button variant="ghost" size="sm" disabled={!lastChange || busy} onClick={undo} title={`${undoLabel} (Ctrl+Z)`} aria-label={undoLabel}>
               ↶ Undo
