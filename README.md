@@ -397,7 +397,8 @@ To run it every Sunday at 03:00, add this to the server's crontab with `crontab 
 0 3 * * 0 cd /path/to/fishtank_api && docker compose exec -T web flask --app fishtank backup /app/backups >> backups.log 2>&1
 ```
 
-Backups live on the same disk as the database, so now and then copy the newest one somewhere else, it holds password hashes so keep it private:
+Backups live on the same disk as the database. To copy each one to Google Cloud Storage as well, see [deploy/backup](deploy/backup/README.md),
+or now and then copy the newest one somewhere else yourself, it holds password hashes so keep it private:
 
 ```bash
 docker compose cp web:/app/backups ./backups

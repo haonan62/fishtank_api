@@ -1,0 +1,12 @@
+[Unit]
+Description=Back up the Fishtank database, keeping the newest 4, and copy the backup off the server
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/fishtank
+ExecStart=/usr/bin/docker compose exec -T web flask --app fishtank backup /app/backups
+ExecStart=/usr/local/sbin/fishtank-backup-upload
+TimeoutStartSec=15min

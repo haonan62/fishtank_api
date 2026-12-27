@@ -46,8 +46,8 @@ website (App Store guideline 4.2), React Native (Expo) is the fallback, it reuse
 
 - **Load test the catalogue.** One process answers 8 clients asking for the catalogue at once in about 1.6 s each,
   because its 650 KB of json is compressed again on every request. Keeping the compressed answer should help.
-- **Copy backups off the server.** Weekly backups stay on the same disk as the database, so they protect from mistakes
-  and damage to the file, not from losing the server.
+- **Tell someone when backups stop.** Each weekly backup is copied off the server, see `deploy/backup/`, but a failure only
+  shows on the server, and the copies are gone after about five weeks.
 
 ## Sharing
 
