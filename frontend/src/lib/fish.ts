@@ -1,6 +1,11 @@
 import type { CrossSpeciesTemperament, Fish, InSpeciesTemperament } from '../api/types'
 
 // 146 fish have no common name, their scientific name is their name then
+// Fish with a photo first, each half in the order asked for
+export function photosFirst(order: (a: Fish, b: Fish) => number) {
+  return (a: Fish, b: Fish) => Number(a.pictures.length === 0) - Number(b.pictures.length === 0) || order(a, b)
+}
+
 export function displayName(fish: Pick<Fish, 'common_name' | 'scientific_name'>) {
   return fish.common_name ?? fish.scientific_name
 }

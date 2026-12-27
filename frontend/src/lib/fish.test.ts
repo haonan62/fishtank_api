@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Fish } from '../api/types'
-import { alarmTitle, displayName, formatRange, isSoloOnly, matchesSearch, tankLevel, waterConditions } from './fish'
+import { alarmTitle, displayName, formatRange, isSoloOnly, matchesSearch, photosFirst, tankLevel, waterConditions } from './fish'
 import { timeAgo, timeLeft } from './time'
 
 function makeFish(overrides: Partial<Fish> = {}): Fish {
@@ -33,6 +33,14 @@ function makeFish(overrides: Partial<Fish> = {}): Fish {
     ...overrides,
   }
 }
+
+describe('photosFirst', () => {
+  it('puts fish without a photo last, and keeps the order within both halves', () => {
+    const photo = { id: 1, url: 'https://example.org/a.jpg' } as Fish['pictures'][number]
+    const fish = [makeFish({ id: 1 }), makeFish({ id: 4, pictures: [photo] }), makeFish({ id: 3 }), makeFish({ id: 2, pictures: [photo] })]
+    expect(fish.sort(photosFirst((a, b) => a.id - b.id)).map((entry) => entry.id)).toEqual([2, 4, 1, 3])
+  })
+})
 
 describe('waterConditions', () => {
   it('minds shrimp and snails, but puts the fish first where they need other water', () => {
