@@ -179,17 +179,16 @@ export function AuthDialog() {
         {dialog?.reason && <p className="mb-4 rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand-strong">{dialog.reason}</p>}
         <p className="mb-4 text-sm text-muted">
           {mode === 'login'
-            ? 'You log in on a separate page and come back here right after.'
+            ? 'You log in on a separate page and come back here right after. New here? Your account is created there too.'
             : 'You sign up on a separate page, for example with your Google account, and come back here right after.'}
         </p>
         <Button className="w-full" onClick={() => leaveToLogIn()}>
           Continue
         </Button>
-        {mode === 'register' && (
-          <div className="mt-4">
-            <TermsNote onLeave={closeDialog} />
-          </div>
-        )}
+        {/* a first login creates the account, whichever button opened this */}
+        <div className="mt-4">
+          <TermsNote onLeave={closeDialog} />
+        </div>
       </Modal>
     )
   }
