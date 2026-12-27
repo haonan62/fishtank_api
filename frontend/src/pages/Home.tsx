@@ -61,7 +61,7 @@ export function Home() {
         <Aquarium entries={showcase} className="h-72 sm:h-96" decorative />
       </section>
 
-      <section className="grid gap-4 pb-20 sm:grid-cols-3">
+      <section className="grid gap-4 pb-4 sm:grid-cols-3">
         {[
           ['Pick from the catalogue', 'Search over a thousand species by name, family, temperament or the water you keep.'],
           ['Add them to a tank', 'Drag fish in, or press +. Fish that would not fit in are greyed out before you try.'],
@@ -75,6 +75,16 @@ export function Home() {
             <p className="mt-1 text-sm text-muted">{text}</p>
           </div>
         ))}
+      </section>
+
+      <section className="mb-20 flex flex-col gap-4 rounded-2xl bg-brand-soft p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-display text-lg">Your first tank?</h2>
+          <p className="mt-1 text-sm">Get the water ready before the fish arrive. The guide follows your water tests, step by step.</p>
+        </div>
+        <Link to="/guide" className={`${buttonClasses('secondary')} shrink-0`}>
+          How to start a new tank
+        </Link>
       </section>
     </div>
   )

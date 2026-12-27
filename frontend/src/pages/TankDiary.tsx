@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { Diary, DiaryEntry, DiaryInput, Fishtank, Measure } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { GuidePanel, StartGuideDialog } from '../components/GuidePanel'
 import { useToast } from '../components/Toasts'
 import { Button, ConfirmDialog, EmptyState, ErrorNotice, LoadingBlock, Modal, TextField, buttonClasses } from '../components/ui'
 import { WaterChart } from '../components/WaterChart'
@@ -142,6 +143,8 @@ export function TankDiary() {
   const [removing, setRemoving] = useState<DiaryEntry | null>(null)
   const [busy, setBusy] = useState(false)
   const [showAll, setShowAll] = useState(false)
+  const [startingGuide, setStartingGuide] = useState(false)
+  const [stoppingGuide, setStoppingGuide] = useState(false)
 
   const load = useCallback(async () => {
     setError(null)
@@ -161,6 +164,8 @@ export function TankDiary() {
     setDiary(null)
     setEditing(null)
     setRemoving(null)
+    setStartingGuide(false)
+    setStoppingGuide(false)
     load()
   }, [ready, user, load])
 
@@ -169,6 +174,7 @@ export function TankDiary() {
   const shown = latest?.measure ?? null
   const points = useMemo(() => (diary && shown ? pointsOf(diary.entries, shown) : []), [diary, shown])
   const closeEntry = useCallback(() => setEditing(null), [])
+  const closeStart = useCallback(() => setStartingGuide(false), [])
 
   const saveEntry = async (input: DiaryInput) => {
     setDiary(editing === 'new' ? await api.addDiaryEntry(key, input) : await api.updateDiaryEntry(key, (editing as DiaryEntry).id, input))
@@ -182,6 +188,23 @@ export function TankDiary() {
       setRemoving(null)
     } catch (reason) {
       toast({ tone: 'danger', title: 'Could not remove the entry', detail: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const startGuide = async (since: string | undefined) => {
+    setDiary(await api.startGuide(key, since))
+    setStartingGuide(false)
+  }
+  const stopGuide = async () => {
+    const ready = diary?.guide?.step === 'ready'
+    setBusy(true)
+    try {
+      setDiary(await api.stopGuide(key))
+      setStoppingGuide(false)
+      if (ready) toast({ tone: 'success', title: 'Your tank is ready', detail: 'Keep testing after each new group of fish.' })
+    } catch (reason) {
+      toast({ tone: 'danger', title: 'Could not stop the guide', detail: reason instanceof Error ? reason.message : undefined })
     } finally {
       setBusy(false)
     }
@@ -247,10 +270,29 @@ export function TankDiary() {
               {lastChange ? `Last water change ${timeAgo(lastChange.logged_at)}, ${lastChange.water_change}%.` : 'No water change written down yet.'}
             </p>
           )}
+          {diary && !diary.guide && (
+            <p className="mt-1 text-sm text-muted">
+              Setting up a new tank?{' '}
+              <button type="button" onClick={() => setStartingGuide(true)} className="font-medium text-brand hover:underline">
+                Start the guide
+              </button>
+            </p>
+          )}
         </div>
         {diary && entries.length > 0 && <Button onClick={() => setEditing('new')}>+ Add entry</Button>}
       </header>
 
+      {diary?.guide && (
+        <div className="mb-6">
+          <GuidePanel
+            guide={diary.guide}
+            litres={tank.stocking.net_litres}
+            busy={busy}
+            onAdd={() => setEditing('new')}
+            onStop={() => (diary.guide!.step === 'ready' ? stopGuide() : setStoppingGuide(true))}
+          />
+        </div>
+      )}
       {!diary ? (
         <EmptyState
           title="Save this tank to keep a diary"
@@ -262,7 +304,7 @@ export function TankDiary() {
         >
           A tank that is not saved is removed a day after its last change, and its diary would go with it.
         </EmptyState>
-      ) : entries.length === 0 ? (
+      ) : entries.length === 0 ? diary.guide ? null : (
         <EmptyState title="Nothing written down yet" action={<Button onClick={() => setEditing('new')}>+ Add entry</Button>}>
           Write down water tests, water changes and anything you notice. You see how the water changes over time, and get a
           warning when it does not suit your fish.
@@ -317,6 +359,8 @@ export function TankDiary() {
                     Good for your fish: {good.min === good.max ? '' : `${good.min}–`}
                     {formatValue(measure, good.max)}
                   </>
+                ) : diary.guide && shown !== 'temperature' && shown !== 'ph' && shown !== 'hardness' ? (
+                  'It goes up and down while the tank gets ready for fish.'
                 ) : shown === 'ammonia' || shown === 'nitrite' ? (
                   'Should be 0 while fish live in the tank.'
                 ) : tank.fish.length > 0 ? (
@@ -346,6 +390,17 @@ export function TankDiary() {
       )}
 
       {editing && <EntryDialog entry={editing === 'new' ? null : editing} onClose={closeEntry} onSave={saveEntry} />}
+      {startingGuide && <StartGuideDialog onClose={closeStart} onStart={startGuide} />}
+      <ConfirmDialog
+        open={stoppingGuide}
+        title="Stop the guide?"
+        confirmLabel="Stop the guide"
+        busy={busy}
+        onConfirm={stopGuide}
+        onClose={() => setStoppingGuide(false)}
+      >
+        Your diary stays, and you can start the guide again later. Without it, the diary warns about any ammonia or nitrite again.
+      </ConfirmDialog>
       <ConfirmDialog
         open={removing !== null}
         title="Remove this entry?"

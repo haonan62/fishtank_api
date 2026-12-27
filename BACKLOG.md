@@ -53,7 +53,6 @@ website (App Store guideline 4.2), React Native (Expo) is the fallback, it reuse
 
 ## Ideas
 
-- **New tank guide.** Walk beginners through cycling, built on the tank diary.
 - **"Why not this fish?"** Pick any fish and see what conflicts with the tank, and what would fix it.
 - **Filter and equipment.** Stocking advice that knows the filter's flow, and a heater size.
 - **Plants, shrimp and snails.** The biggest one, it needs a data source first.

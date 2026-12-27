@@ -19,6 +19,7 @@ import { Privacy, Terms } from './pages/Legal'
 import { NewTank, NotFound } from './pages/Misc'
 import { MyTanks } from './pages/MyTanks'
 import { SharedTank } from './pages/SharedTank'
+import { NewTankGuide } from './pages/NewTankGuide'
 import { TankDiary } from './pages/TankDiary'
 import { TankWorkspace } from './pages/TankWorkspace'
 
@@ -39,6 +40,7 @@ export function App() {
                 <Route path="my-tanks" element={<MyTanks />} />
                 <Route path="account" element={<Account />} />
                 <Route path="shared/:token" element={<SharedTank />} />
+                <Route path="guide" element={<NewTankGuide />} />
                 <Route path="privacy" element={<Privacy />} />
                 <Route path="terms" element={<Terms />} />
                 <Route path="*" element={<NotFound />} />
