@@ -249,9 +249,11 @@ POST   ip:5000/fishtank_api/fishtanks                creates a fishtank, optiona
                                                      size defaults to 100 x 100 x 30, saved when a user is logged in
 GET    ip:5000/fishtank_api/fishtanks                the saved fishtanks of the logged in user, latest change first
 GET    ip:5000/fishtank_api/fishtanks/<key>          one fishtank
-PATCH  ip:5000/fishtank_api/fishtanks/<key>          {"name": ..., "size": ...}, changes the name or size
+PATCH  ip:5000/fishtank_api/fishtanks/<key>          {"name", "size", "filter_flow", "room_temperature"}, changes the fields that are sent
 DELETE ip:5000/fishtank_api/fishtanks/<key>          removes the fishtank
 POST   ip:5000/fishtank_api/fishtanks/<key>/save     a logged in user saves a visitor's fishtank, e.g. one built before logging in
+GET    ip:5000/fishtank_api/fishtanks/<key>/conflicts/<fish id>   why a fish cannot join: every fish in its way with every reason,
+                                                       no conflicts means it can join
 GET    ip:5000/fishtank_api/fishtanks/<key>/compatible   which fish could join now: {"compatible": [ids], "incompatible": [{"id", "reason"}]},
                                                      the same check as adding them, retired fish are left out
 GET    ip:5000/fishtank_api/fishtanks/<key>/suggestions   companions that can all join together, best first:
@@ -306,6 +308,9 @@ A fishtank is answered as:
 ```
 
 Stocking and warnings are advice, they never stop a fish from being added:
+- equipment advises a filter flow (litres an hour) and a heater (watts), from the size, the fish, how crowded it is and
+  room_temperature, the coldest the room gets (18 °C until told). filter_flow is the flow of the owner's own filter, a weak or
+  very strong one adds a warning. A shared fishtank does not show its equipment. The rules are in `fishtank/simulation/equipment.py`
 - stocking counts the adult size of every fish (maximum_size x count) against what the water holds comfortably,
   one inch of fish per US gallon (0.67 cm per litre) of 85% of the tank's volume (gravel and decoration take the rest);
   level is empty, comfortable, nearly full (from 80%) or overstocked (above 100%), fish without a known size are uncounted_fish

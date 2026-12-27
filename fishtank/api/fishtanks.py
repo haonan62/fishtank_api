@@ -7,6 +7,7 @@ from fishtank.models.fish import Fish, FishPicture
 from fishtank.models.rate_limit import VISITOR_TANKS_PER_IP
 from fishtank.simulation.errors import FishError
 from fishtank.models.fishtank_record import DEFAULT_SIZE, FishtankRecord
+from fishtank.simulation.conflicts import explain_conflicts
 from fishtank.simulation.fishdao import Fishdao
 from fishtank.simulation.suggestions import rank_companions
 
@@ -15,6 +16,8 @@ blueprint = Blueprint('fishtanks', __name__)
 NAME_MAX_LENGTH = 100
 SIZE_DIMENSIONS = ('length', 'width', 'height')
 SIZE_MAX = 10000
+FILTER_FLOW_MAX = 1000000
+ROOM_TEMPERATURE_MAX = 40
 SUGGESTION_LIMIT = 12
 SUGGESTION_LIMIT_MAX = 50
 # seconds the search for companions may take, the whole catalogue takes about 1.5 s
@@ -43,6 +46,14 @@ def read_size(payload):
             not all(is_integer(size[dimension]) and 0 < size[dimension] <= SIZE_MAX for dimension in SIZE_DIMENSIONS):
         raise ApiError('size must be {{"length", "width", "height"}}, whole numbers from 1 to {}'.format(SIZE_MAX))
     return tuple(size[dimension] for dimension in SIZE_DIMENSIONS)
+
+
+# a whole number within its limits, or null to forget it
+def read_optional_number(payload, field, minimum, maximum):
+    value = payload[field]
+    if value is not None and not (is_integer(value) and minimum <= value <= maximum):
+        raise ApiError('{} must be a whole number from {} to {}, or null'.format(field, minimum, maximum), field=field)
+    return value
 
 
 # A visitor's fishtank is kept for a day after its last change, a logged in user's fishtank is saved
@@ -81,17 +92,22 @@ def get_fishtank(key):
     return success(fishtank=find_fishtank(key).to_dic())
 
 
-# changes the name or size of a fishtank, body: {"name": text or null, "size": {"length", "width", "height"}}
+# changes a fishtank, body: {"name": text or null, "size": {"length", "width", "height"},
+# "filter_flow": litres an hour or null, "room_temperature": the coldest the room gets in °C or null}
 @blueprint.route('/fishtanks/<key>', methods=['PATCH'])
 def update_fishtank(key):
     payload = json_body()
-    reject_unknown_fields(payload, {'name', 'size'})
+    reject_unknown_fields(payload, {'name', 'size', 'filter_flow', 'room_temperature'})
     with database.atomic():
         record = find_fishtank(key)
         if 'name' in payload:
             record.name = read_name(payload)
         if 'size' in payload:
             record.length, record.width, record.height = read_size(payload)
+        if 'filter_flow' in payload:
+            record.filter_flow = read_optional_number(payload, 'filter_flow', 1, FILTER_FLOW_MAX)
+        if 'room_temperature' in payload:
+            record.room_temperature = read_optional_number(payload, 'room_temperature', 0, ROOM_TEMPERATURE_MAX)
         record.touch()
         record.save()
     return success(fishtank=record.to_dic())
@@ -176,6 +192,19 @@ def compatible_fish(key):
     return success(compatible=compatible, incompatible=incompatible)
 
 
+# Everything that keeps a fish out of the fishtank, fish by fish, where a refused add only names the first reason
+# no conflicts means it can join, taking out every fish in conflicts makes room for it
+@blueprint.route('/fishtanks/<key>/conflicts/<int:fish_id>')
+def fish_conflicts(key, fish_id):
+    record = find_fishtank(key)
+    fish = Fish.get_or_none(Fish.id == fish_id)
+    if fish is None:
+        raise ApiError('{} does not exist in database'.format(fish_id), 404)
+    if fish.is_retired():
+        raise ApiError('{} is retired and can no longer be added'.format(fish.scientific_name), 409)
+    return success(conflicts=explain_conflicts(fish, [(entry.fish, entry.count) for entry in record.entries()]))
+
+
 # The largest group of new species that can all join the fishtank together, in any order, best first
 # ?limit= how many to answer, 12 by default and at most 50, any first part of the group keeps the promise
 # group_size is the size of the whole group, complete is False when the search ran out of time,
@@ -225,17 +254,17 @@ def get_shared_fishtank(token):
 
 # A copy belongs to whoever makes it: saved for a logged in user, a visitor's tank otherwise
 # Retired fish are left out of the copy, skipped names them
-def copy_answer(record):
+def copy_answer(record, with_equipment=False):
     limit_visitor_tanks()
     with database.atomic():
-        copy, skipped = record.copy_for(g.user)
+        copy, skipped = record.copy_for(g.user, with_equipment=with_equipment)
     return success(201, fishtank=copy.to_dic(), skipped=[{'id': fish.id, 'scientific_name': fish.scientific_name,
                                                          'common_name': fish.common_name} for fish in skipped])
 
 
 @blueprint.route('/fishtanks/<key>/copy', methods=['POST'])
 def copy_fishtank(key):
-    return copy_answer(find_fishtank(key))
+    return copy_answer(find_fishtank(key), with_equipment=True)
 
 
 @blueprint.route('/shared/<token>/copy', methods=['POST'])

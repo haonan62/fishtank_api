@@ -13,6 +13,7 @@ import { displayName } from '../lib/fish'
 const PAGE_SIZE = 48
 
 type Sort = 'name' | 'family' | 'temperature'
+import { usePageTitle } from '../lib/usePageTitle'
 
 const SORTERS: Record<Sort, (a: Fish, b: Fish) => number> = {
   name: (a, b) => displayName(a).localeCompare(displayName(b)),
@@ -44,6 +45,7 @@ export function FishCard({ fish, onOpen }: { fish: Fish; onOpen: (fish: Fish) =>
 }
 
 export function Catalogue() {
+  usePageTitle('All fish')
   const { fish, byId, loading, error, reload } = useCatalogue()
   const [filter, setFilter] = useState<FishFilter>(EMPTY_FILTER)
   const [sort, setSort] = useState<Sort>('name')

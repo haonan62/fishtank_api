@@ -5,12 +5,15 @@ import type { Fish } from '../api/types'
 import { FishDetail } from '../components/FishDetail'
 import { EmptyState, LoadingBlock, buttonClasses } from '../components/ui'
 import { useCatalogue } from '../lib/catalogue'
+import { displayName } from '../lib/fish'
+import { usePageTitle } from '../lib/usePageTitle'
 
 // A fish on a page of its own, for links from outside the app
 export function FishPage() {
   const { id } = useParams()
   const { lookup } = useCatalogue()
   const [fish, setFish] = useState<Fish | null | undefined>(undefined)
+  usePageTitle(fish ? displayName(fish) : null)
 
   useEffect(() => {
     setFish(undefined)

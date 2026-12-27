@@ -1,6 +1,7 @@
 import type {
   AuditEvent,
   Compatibility,
+  Conflict,
   Diary,
   DiaryInput,
   Fish,
@@ -13,6 +14,7 @@ import type {
   SharedFishtank,
   SkippedFish,
   Suggestions,
+  TankChanges,
   TankSize,
   TemperamentSuggestion,
   User,
@@ -183,7 +185,7 @@ export const api = {
   listTanks: () => request<{ fishtanks: Fishtank[] }>('GET', '/fishtanks').then((answer) => answer.fishtanks),
   getTank: (key: string) =>
     request<{ fishtank: Fishtank }>('GET', `/fishtanks/${encodeURIComponent(key)}`).then((answer) => answer.fishtank),
-  updateTank: (key: string, changes: { name?: string | null; size?: TankSize }) =>
+  updateTank: (key: string, changes: TankChanges) =>
     request<{ fishtank: Fishtank }>('PATCH', `/fishtanks/${encodeURIComponent(key)}`, changes).then(
       (answer) => answer.fishtank,
     ),
@@ -202,6 +204,8 @@ export const api = {
     ),
   compatible: (key: string) =>
     request<Compatibility>('GET', `/fishtanks/${encodeURIComponent(key)}/compatible`),
+  conflicts: (key: string, fishId: number) =>
+    request<{ conflicts: Conflict[] }>('GET', `/fishtanks/${encodeURIComponent(key)}/conflicts/${fishId}`).then((answer) => answer.conflicts),
   suggestions: (key: string, limit: number) =>
     request<Suggestions>('GET', `/fishtanks/${encodeURIComponent(key)}/suggestions?limit=${limit}`),
 

@@ -5,6 +5,7 @@ from peewee import *
 
 from fishtank.db import BaseModel, to_iso, utcnow
 from fishtank.models.fish import Fish
+from fishtank.simulation.equipment import assess_equipment, filter_warnings
 from fishtank.simulation.fishtank import Fishtank
 from fishtank.simulation.stocking import assess_stocking, tank_warnings
 from fishtank.models.user import User
@@ -33,6 +34,9 @@ class FishtankRecord(BaseModel):
     share_token = CharField(null=True, unique=True)
     # set while its owner follows the new tank guide, no fish live in the real tank then
     cycling_since = DateTimeField(null=True)
+    # for the equipment advice, null when not told: litres an hour, and the coldest the room gets in °C
+    filter_flow = IntegerField(null=True)
+    room_temperature = IntegerField(null=True)
 
     class Meta:
         table_name = 'fishtank'
@@ -85,8 +89,12 @@ class FishtankRecord(BaseModel):
 
     # A new fishtank for owner (a visitor when None) with the same name, size and fish
     # Retired fish cannot be added anymore, they are left out and returned, so the copy can say so
-    def copy_for(self, owner, name=None):
+    # with_equipment copies the filter and room as well, for a copy of one's own tank
+    def copy_for(self, owner, name=None, with_equipment=False):
         copy = FishtankRecord.create_for(owner, name=name if name is not None else self.name, size=self.size())
+        if with_equipment:
+            copy.filter_flow, copy.room_temperature = self.filter_flow, self.room_temperature
+            copy.save()
         skipped = []
         rows = []
         for entry in self.entries():
@@ -130,26 +138,32 @@ class FishtankRecord(BaseModel):
             FishtankFish.insert_many(rows).execute()
 
     def to_dic(self):
-        return {'key': self.key, **self.contents_dic(), 'saved': self.is_saved(), 'share_token': self.share_token,
+        return {'key': self.key, **self.contents_dic(with_equipment=True), 'saved': self.is_saved(), 'share_token': self.share_token,
                 'cycling_since': to_iso(self.cycling_since), 'created_at': to_iso(self.created_at), 'expires_at': to_iso(self.expires_at)}
 
-    # what a shared fishtank shows: no key, no owner, nothing that changes it
+    # what a shared fishtank shows: no key, no equipment, nothing that changes it
     def shared_dic(self):
         return {'share_token': self.share_token, **self.contents_dic(),
                 'owner': self.owner.username if self.owner_id is not None else None}
 
-    def contents_dic(self):
+    def contents_dic(self, with_equipment=False):
         entries = list(self.entries())
         residents = [(entry.fish, entry.count) for entry in entries]
         stocking = assess_stocking(self.size(), residents)
+        warnings = tank_warnings(self.size(), residents, stocking)
+        contents = {}
+        if with_equipment:
+            contents['equipment'] = assess_equipment(self.size(), residents, stocking, self.filter_flow, self.room_temperature)
+            warnings += filter_warnings(self.size(), contents['equipment'])
         return {
+            **contents,
             'name': self.name,
             'size': {'length': self.length, 'width': self.width, 'height': self.height},
             'fish': [{'id': entry.fish.id, 'scientific_name': entry.fish.scientific_name,
                       'common_name': entry.fish.common_name, 'count': entry.count} for entry in entries],
             # advice only, a fishtank can be crowded or keep a lonely schooling fish
             'stocking': stocking,
-            'warnings': tank_warnings(self.size(), residents, stocking),
+            'warnings': warnings,
             'updated_at': to_iso(self.updated_at),
         }
 

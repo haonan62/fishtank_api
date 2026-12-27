@@ -15,6 +15,7 @@ import { useToast } from '../components/Toasts'
 import { Button, EmptyState, ErrorNotice, LoadingBlock, buttonClasses } from '../components/ui'
 import { useCatalogue } from '../lib/catalogue'
 import { displayName } from '../lib/fish'
+import { usePageTitle } from '../lib/usePageTitle'
 import { timeAgo } from '../lib/time'
 import { rememberVisitorTank, setLastTankKey } from '../lib/visitorTanks'
 
@@ -30,6 +31,7 @@ export function SharedTank() {
   const [error, setError] = useState<string | null>(null)
   const [copying, setCopying] = useState(false)
   const [openFish, setOpenFish] = useState<Fish | null>(null)
+  usePageTitle(tank ? (tank.name ?? 'A shared tank') : null)
 
   useEffect(() => {
     setTank(null)

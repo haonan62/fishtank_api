@@ -13,6 +13,7 @@ from fishtank.api.common import ApiError, clear_session_cookies, error_response,
 from fishtank.cli import register_commands
 from fishtank.db import DEFAULT_APP_DATABASE, database, prepare_database, use_database
 from fishtank.oidc import Provider
+from fishtank.pages import render_page, robots, sitemap
 
 API_PREFIX = '/fishtank_api'
 
@@ -128,17 +129,21 @@ def gzip_json(response):
 
 
 # Every path outside the api is the web ui: a built file when there is one, index.html otherwise,
-# so the ui's own routes such as /tanks/<key> work when opened directly
+# so the ui's own routes such as /tanks/<key> work when opened directly, with the title and preview of that page
 def register_frontend(app):
+    app.add_url_rule('/robots.txt', view_func=robots)
+    app.add_url_rule('/sitemap.xml', view_func=sitemap)
+
     @app.route('/', defaults={'path': ''})
     @app.route('/<path:path>')
     def frontend(path):
         if path == API_PREFIX.strip('/') or path.startswith(API_PREFIX.strip('/') + '/'):
             abort(404)
-        if not os.path.isfile(os.path.join(FRONTEND_DIST, 'index.html')):
+        index_path = os.path.join(FRONTEND_DIST, 'index.html')
+        if not os.path.isfile(index_path):
             abort(404, description='The web ui is not built yet, run "npm run build" in frontend/')
         file_path = safe_join(FRONTEND_DIST, path) if path else None
         if file_path is not None and os.path.isfile(file_path):
             max_age = ASSET_MAX_AGE if path.startswith('assets/') else 0
             return send_from_directory(FRONTEND_DIST, path, max_age=max_age)
-        return send_from_directory(FRONTEND_DIST, 'index.html', max_age=0)
+        return render_page(index_path, path)
