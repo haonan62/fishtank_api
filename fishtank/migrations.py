@@ -8,7 +8,7 @@ import sys
 # so migrating an up to date database just copies it
 # Usage: python -m fishtank.migrations data/fish.db data/fish_migrated.db
 
-LATEST_VERSION = 10
+LATEST_VERSION = 12
 
 FISH_COLUMNS = ['scientific_name', 'common_name', 'family_name', 'size_min', 'size_max', 'ph_min', 'ph_max',
                 'water_hardness_min', 'water_hardness_max', 'temperature_min', 'temperature_max', 'reproduce_method',
@@ -250,9 +250,55 @@ def upgrade_to_version_10(connection):
     connection.execute('ALTER TABLE auth_token ADD COLUMN next_check_at datetime')
 
 
+# Version 11: keeping up with data/fish.db after the app made its own copy, see fishtank/catalogue_updates.py
+# catalogue_fish remembers what data/fish.db last said about each of its fish (seed_id is the id there), so a later change
+# in data/fish.db can be told apart from a change an admin made here. fish_id is null once the fish is removed here
+# catalogue_state has one row: which data/fish.db was applied last, and a number that goes up with every change to a fish
+# or picture, however it is made, so a kept copy of the catalogue is known to be out of date
+# A later step that rebuilds the fish or fish_picture table has to make its triggers again
+def upgrade_to_version_11(connection):
+    connection.execute('''CREATE TABLE catalogue_fish(
+    seed_id INTEGER PRIMARY KEY,
+    fish_id int references fish(id) on delete set null,
+    facts text not null
+)''')
+    connection.execute('CREATE INDEX catalogue_fish_fish_id ON catalogue_fish(fish_id)')
+    connection.execute('''CREATE TABLE catalogue_state(
+    id INTEGER PRIMARY KEY check (id = 1),
+    version int not null,
+    seed_digest char(64)
+)''')
+    connection.execute('INSERT INTO catalogue_state (id, version) VALUES (1, 1)')
+    for table in ('fish', 'fish_picture'):
+        for change in ('insert', 'update', 'delete'):
+            connection.execute('''CREATE TRIGGER {0}_{1}_changes_catalogue AFTER {1} ON {0}
+BEGIN UPDATE catalogue_state SET version = version + 1; END'''.format(table, change))
+
+
+# Version 12: the diary of a saved fishtank: water tests, water changes and notes, each entry has at least one of them
+# The hardness is in dGH like the catalogue's, ammonia, nitrite and nitrate are in mg/l, water_change in percent
+def upgrade_to_version_12(connection):
+    connection.execute('''CREATE TABLE diary_entry(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fishtank_id int not null references fishtank(id) on delete cascade,
+    logged_at datetime not null,
+    temperature double,
+    ph double,
+    hardness double,
+    ammonia double,
+    nitrite double,
+    nitrate double,
+    water_change int,
+    note text,
+    created_at datetime not null
+)''')
+    connection.execute('CREATE INDEX diary_entry_fishtank_id ON diary_entry(fishtank_id, logged_at)')
+
+
 UPGRADE_STEPS = {1: upgrade_to_version_1, 2: upgrade_to_version_2, 3: upgrade_to_version_3, 4: upgrade_to_version_4,
                  5: upgrade_to_version_5, 6: upgrade_to_version_6, 7: upgrade_to_version_7, 8: upgrade_to_version_8,
-                 9: upgrade_to_version_9, 10: upgrade_to_version_10}
+                 9: upgrade_to_version_9, 10: upgrade_to_version_10, 11: upgrade_to_version_11,
+                 12: upgrade_to_version_12}
 
 
 def migrate(source_path, target_path):

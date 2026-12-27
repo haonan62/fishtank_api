@@ -48,6 +48,7 @@ export const ACTION_LABELS: Record<string, string> = {
   'fish.import': 'imported a spreadsheet',
   'suggestion.approve': 'approved a suggestion',
   'suggestion.reject': 'rejected a suggestion',
+  'catalogue.update': 'updated the catalogue',
   'user.role': 'changed a role',
   'picture.add': 'added a picture to',
   'picture.remove': 'removed a picture from',

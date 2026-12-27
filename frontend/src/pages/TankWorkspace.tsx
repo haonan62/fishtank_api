@@ -341,6 +341,9 @@ export function TankWorkspace() {
                 All my tanks
               </Link>
             )}
+            <Link to={`/tanks/${tank.key}/diary`} className={buttonClasses('secondary', 'sm')}>
+              Diary
+            </Link>
             <Button variant="secondary" size="sm" onClick={() => setSharing(true)}>
               {tank.share_token ? 'Shared' : 'Share'}
             </Button>
@@ -457,7 +460,7 @@ export function TankWorkspace() {
         onConfirm={remove}
         onClose={() => setConfirmingDelete(false)}
       >
-        {tank.name ?? 'This tank'} and its {tank.fish.reduce((total, entry) => total + entry.count, 0)} fish will be gone for good.
+        {tank.name ?? 'This tank'} and its {tank.fish.reduce((total, entry) => total + entry.count, 0)} fish {tank.saved && ' and its diary'} will be gone for good.
       </ConfirmDialog>
     </DndContext>
   )

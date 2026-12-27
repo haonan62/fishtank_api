@@ -154,7 +154,7 @@ export function MyTanks() {
         onConfirm={remove}
         onClose={() => setRemoving(null)}
       >
-        {removing && `${tankTitle(removing)} and its fish will be gone for good.`}
+        {removing && `${tankTitle(removing)} and its fish and diary will be gone for good.`}
       </ConfirmDialog>
     </div>
   )

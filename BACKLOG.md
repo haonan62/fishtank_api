@@ -36,19 +36,25 @@ website (App Store guideline 4.2), React Native (Expo) is the fallback, it reuse
 
 ## Catalogue
 
-- **Get catalogue updates to the live site.** Changes to `data/fish.db` only reach a database created after them,
-  so fixes and new pictures need a way to reach a database that already exists.
 - **Check for broken pictures.** Every picture is linked from another site, a scheduled check would find the dead ones.
 - **Fish without a picture.** 120 fish have none and still show by default. Sort them last, or hide them until an admin
   adds a photo (the admin fish list has a "Without a photo" filter).
 
 ## Running it
 
-- **Load test the catalogue.** One process answers 8 clients asking for the catalogue at once in about 1.6 s each,
-  because its 650 KB of json is compressed again on every request. Keeping the compressed answer should help.
 - **Tell someone when backups stop.** Each weekly backup is copied off the server, see `deploy/backup/`, but a failure only
   shows on the server, and the copies are gone after about five weeks.
 
 ## Sharing
 
 - **Link previews.** Every page has the same title and description, so shared tank links look the same in chat apps.
+- **Found by search engines.** A sitemap, and a title and description for each fish page.
+- **A domain name** of its own instead of the sslip.io address, about $10 to 15 a year.
+
+## Ideas
+
+- **New tank guide.** Walk beginners through cycling, built on the tank diary.
+- **"Why not this fish?"** Pick any fish and see what conflicts with the tank, and what would fix it.
+- **Filter and equipment.** Stocking advice that knows the filter's flow, and a heater size.
+- **Plants, shrimp and snails.** The biggest one, it needs a data source first.
+- **Water changes on a schedule.** Remind people when one is due, from the tank diary.

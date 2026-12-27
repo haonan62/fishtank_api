@@ -7,7 +7,8 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import safe_join
 
-from fishtank.api import auth, fish, fishtanks, health, login, review, users
+from fishtank.api import auth, diary, fish, fishtanks, health, login, review, users
+from fishtank.api.catalogue_cache import CatalogueCache
 from fishtank.api.common import ApiError, clear_session_cookies, error_response, load_current_user
 from fishtank.cli import register_commands
 from fishtank.db import DEFAULT_APP_DATABASE, database, prepare_database, use_database
@@ -63,6 +64,7 @@ def create_app(database_path=None, oidc=None):
     app = Flask(__name__)
     app.config['FISHTANK_SECURE_COOKIES'] = os.environ.get('FISHTANK_SECURE_COOKIES', '1') != '0'
     app.config['FISHTANK_OIDC'] = oidc or Provider.from_environment()
+    app.extensions['catalogue_cache'] = CatalogueCache()
     proxies = int(os.environ.get('FISHTANK_PROXIES', '0'))
     if proxies:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxies, x_proto=proxies)
@@ -71,7 +73,7 @@ def create_app(database_path=None, oidc=None):
     def api_root():
         return 'Welcome to fishtank api'
 
-    for module in (auth, fish, fishtanks, login, review, users):
+    for module in (auth, diary, fish, fishtanks, login, review, users):
         app.register_blueprint(module.blueprint, url_prefix=API_PREFIX)
     app.register_blueprint(health.blueprint)
 

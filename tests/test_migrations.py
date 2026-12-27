@@ -228,6 +228,28 @@ class MigrationTest(unittest.TestCase):
         indexes = [row[1] for row in connection.execute("PRAGMA index_list('rate_limit_hit')")]
         self.assertIn('rate_limit_hit_bucket_key', indexes)
 
+    def test_version_11_counts_every_change_to_the_catalogue(self):
+        migrations.migrate(self.legacy_path, self.target_path)
+        connection = sqlite3.connect(self.target_path)
+        self.addCleanup(connection.close)
+        picture = "INSERT INTO fish_picture (fish_id, url, licence, source_url) VALUES (1, 'https://a', 'CC0', 'https://b')"
+        for statement in ('UPDATE fish SET origin = 1 WHERE id = 1', picture, "UPDATE fish_picture SET author = 'a'",
+                          'DELETE FROM fish_picture', 'DELETE FROM fish WHERE id = 1'):
+            with self.subTest(statement=statement):
+                version = connection.execute('SELECT version FROM catalogue_state').fetchone()[0]
+                connection.execute(statement)
+                self.assertEqual(connection.execute('SELECT version FROM catalogue_state').fetchone()[0], version + 1)
+
+    def test_version_12_removes_the_diary_with_its_fishtank(self):
+        migrations.migrate(self.legacy_path, self.target_path)
+        connection = sqlite3.connect(self.target_path)
+        self.addCleanup(connection.close)
+        connection.execute('PRAGMA foreign_keys = ON')
+        connection.execute("INSERT INTO fishtank (key, length, width, height, created_at, updated_at) VALUES ('k', 1, 1, 1, '2026-01-01', '2026-01-01')")
+        connection.execute("INSERT INTO diary_entry (fishtank_id, logged_at, ph, created_at) VALUES (1, '2026-01-01', 7, '2026-01-01')")
+        connection.execute('DELETE FROM fishtank')
+        self.assertEqual(connection.execute('SELECT count(*) FROM diary_entry').fetchone(), (0,))
+
     def test_source_is_never_changed(self):
         before = read_bytes(self.legacy_path)
         migrations.migrate(self.legacy_path, self.target_path)

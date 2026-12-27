@@ -104,7 +104,8 @@ in another browser over plain http set FISHTANK_SECURE_COOKIES=0 for local use, 
 The app never writes to data/fish.db, it works on its own database: FISHTANK_DATABASE when set, instance/fishtank.db otherwise
 The first time the app starts it copies data/fish.db there, every start after brings it to the latest schema
 Users, fishtanks and fish changed by admins live only in the app's database, which is not committed
-Fish added to data/fish.db later only reach an app database that is created after
+When data/fish.db changes, the next start brings its changes over: new fish, corrected values, new and removed pictures
+What an admin changed or removed stays that way, the admins' activity page shows what an update did
 ```
 
 ```
@@ -140,6 +141,7 @@ a wrong password or a missing csrf token, 404 when the fish or fishtank does not
 429 when there were too many attempts, with a "Retry-After" header in seconds
 When a request field is wrong, the error also names it in "field", so a form can show the message next to it
 Large json answers are gzipped when the client accepts it
+The catalogue carries an ETag, a client that sends it back as If-None-Match gets an empty 304 while nothing changed
 
 ### Users and roles
 
@@ -262,6 +264,21 @@ POST   ip:5000/fishtank_api/fishtanks/<key>/copy     a new fishtank with the sam
 POST   ip:5000/fishtank_api/shared/<token>/copy      the same for a shared fishtank; retired fish are left out of a copy,
                                                      "skipped" lists them
 ```
+
+A saved fishtank has a diary for water tests, water changes and notes. Only its owner reads it, it is not shared or copied:
+
+```
+GET    ip:5000/fishtank_api/fishtanks/<key>/diary         the entries, newest first, and "water": the latest value of each measure,
+                                                          the range that is good for the fish in the fishtank, and its problem or null
+POST   ip:5000/fishtank_api/fishtanks/<key>/diary         adds an entry, at least one of {"temperature" (°C), "ph", "hardness" (dGH),
+                                                          "ammonia", "nitrite", "nitrate" (mg/l), "water_change" (percent), "note"},
+                                                          "logged_at" (2026-12-27T09:30:00Z) is now when left out
+PATCH  ip:5000/fishtank_api/fishtanks/<key>/diary/<id>    changes the fields that are sent, null clears one
+DELETE ip:5000/fishtank_api/fishtanks/<key>/diary/<id>    removes an entry
+```
+
+Every change answers with the whole diary, which holds up to 1,000 entries. Ammonia and nitrite should be 0 and nitrate at most
+40 mg/l, the common advice for tropical freshwater fish. A few fish have one number as their ph range, half a point around it is fine.
 
 Suggestions come from the maximum diversity search (`Fishtank.find_largest_group`), one fish per species, best first:
 fish with a picture and a common name, then fish whose water ranges cover most of the water the tank's fish share

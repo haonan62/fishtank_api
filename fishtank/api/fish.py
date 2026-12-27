@@ -1,6 +1,6 @@
 import math
 
-from flask import Blueprint, g, request
+from flask import Blueprint, current_app, g, request
 from peewee import IntegrityError, fn
 
 from fishtank.api.common import ApiError, admin_required, is_integer, json_body, reject_unknown_fields, success
@@ -185,8 +185,8 @@ def fishtank_counts():
     return {row.fish_id: row.count for row in rows}
 
 
-def fish_for_api(fish, counts=None):
-    dic = fish.to_dic()
+def fish_for_api(fish, counts=None, pictures=None):
+    dic = fish.to_dic(pictures)
     if counts is not None:
         dic['fishtank_count'] = counts.get(fish.id, 0)
     return dic
@@ -207,11 +207,20 @@ def list_fish():
     if group_by not in (None, 'family'):
         raise ApiError('fish can only be grouped by family')
 
+    # everyone but admins gets the same answer, so it is made once and kept until the catalogue changes
+    if is_admin():
+        return catalogue_answer(group_by, include_retired, fishtank_counts())
+    return current_app.extensions['catalogue_cache'].answer(group_by or 'id', lambda: catalogue_answer(group_by)[0])
+
+
+def catalogue_answer(group_by, include_retired=False, counts=None):
     query = Fish.select().order_by(Fish.id)
     if not include_retired:
         query = query.where(Fish.retired_at.is_null())
-    counts = fishtank_counts() if is_admin() else None
-    all_fish = [fish_for_api(fish, counts) for fish in query]
+    pictures = {}
+    for picture in FishPicture.select().order_by(FishPicture.id):
+        pictures.setdefault(picture.fish_id, []).append(picture)
+    all_fish = [fish_for_api(fish, counts, pictures.get(fish.id, [])) for fish in query]
     if group_by == 'family':
         fish_by_family = {}
         for fish in all_fish:

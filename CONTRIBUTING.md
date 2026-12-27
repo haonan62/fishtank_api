@@ -50,6 +50,7 @@ fishtank/                 the app, one python package
   backup.py               a checked, compressed copy of the database, and removing older copies
   db.py                   the peewee database, BaseModel, time helpers, setting up the app's database
   migrations.py           versioned schema upgrades (sqlite user_version), python -m fishtank.migrations
+  catalogue_updates.py    brings changes of data/fish.db to an app database that already exists
   fishbase_import.py      imports a FishBase release into a copy of the database
   picture_import.py       finds licensed pictures for fish without one (Wikimedia Commons, iNaturalist, GBIF)
   api/                    http layer, one Flask blueprint per resource
@@ -58,6 +59,8 @@ fishtank/                 the app, one python package
     auth.py               /auth: register, login, logout, me, password change, removing the account
     fish.py               /fish: listing for everyone, create / change / remove for admins
     fishtanks.py          /fishtanks: create, simulate (add / remove fish), save
+    diary.py              /fishtanks/<key>/diary: water tests, water changes and notes
+    catalogue_cache.py    keeps the compressed catalogue until a fish or picture changes
     users.py              /users: admins list users and change roles
     review.py             suggestions from users, the catalogue as csv, the audit log
     health.py             /healthz and /readyz for monitoring tools
@@ -66,10 +69,12 @@ fishtank/                 the app, one python package
     user.py               User and AuthToken
     rate_limit.py         RateLimit, attempts counted in the database, and the limits of the app
     fishtank_record.py    a stored fishtank and the fish in it, sharing and copying it
+    diary.py              the diary entries of a fishtank
     review.py             temperament suggestions from users and the audit log of admin changes
   simulation/             the fishtank logic, no http or storage concerns
     fishtank.py           Fishtank: adding / removing fish with checks, the maximum diversity search
     stocking.py           how full a tank is, and advice on schooling groups and room to swim
+    water.py              compares measured water with what the fish need
     fishdao.py            Fishdao: all fish loaded from the database, by name and by id
     errors.py             the errors raised when fish cannot live together
 tests/                    unittest tests, run with python -m unittest
@@ -123,7 +128,10 @@ and tested without a web server.
   ```
 
   App databases that already exist pick up the step the next time the app starts.
-- **Fish data**: `data/fish.db` is binary, so two branches that both change it cannot be merged. Coordinate before
+  A step that rebuilds the `fish` or `fish_picture` table has to make its triggers again (version 11), without them the
+  kept catalogue would go stale.
+- **Fish data**: a change to `data/fish.db` reaches existing databases the next time the app starts, except where an admin
+  changed the same value (`fishtank/catalogue_updates.py`). `data/fish.db` is binary, so two branches that both change it cannot be merged. Coordinate before
   changing it, and keep data changes in their own pull request. Data from FishBase and aqua-fish.net comes with
   licence terms, see the License section of the README.
 
