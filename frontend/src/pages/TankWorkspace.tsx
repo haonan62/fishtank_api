@@ -58,8 +58,8 @@ function TankDropZone({ children, alarm }: { children: ReactNode; alarm: number 
         {children}
       </div>
       {isOver && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-3xl border-4 border-dashed border-white/80 bg-white/10">
-          <span className="rounded-full bg-ink/70 px-4 py-2 text-sm font-medium text-white">Drop to add</span>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[1.75rem] border-4 border-dashed border-white/80 bg-white/10">
+          <span className="rounded-full bg-black/70 px-4 py-2 text-sm font-medium text-white">Drop to add</span>
         </div>
       )}
     </div>
@@ -362,46 +362,40 @@ export function TankWorkspace() {
 
   return (
     <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
-      <div className="mx-auto max-w-[96rem] px-4 py-6 sm:px-6">
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          <TankName tank={tank} onRename={(name) => update({ name })} />
-          <button
-            type="button"
-            onClick={() => setEditingSize(true)}
-            className="rounded-full border border-line px-3 py-1 text-sm text-muted hover:text-ink"
-            title="Change the size"
-          >
-            {tank.size.length} × {tank.size.width} × {tank.size.height} cm
-          </button>
-          {tank.saved ? <Badge tone="ok">Saved</Badge> : <Badge tone="warn">Not saved</Badge>}
-          {tank.cycling_since && (
-            <Link to={`/tanks/${tank.key}/diary`}>
-              <Badge tone="brand">Getting ready for fish</Badge>
-            </Link>
-          )}
-          <Link to={`/tanks/${tank.key}/diary`} className="empty:hidden">
-            <WaterChangeBadge schedule={tank.water_change_schedule} />
-          </Link>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <Button variant="ghost" size="sm" disabled={!lastChange || busy} onClick={undo} title={`${undoLabel} (Ctrl+Z)`} aria-label={undoLabel}>
-              ↶ Undo
-            </Button>
-            {user && (
-              <Link to="/my-tanks" className={buttonClasses('ghost', 'sm')}>
-                All my tanks
+      <div className="mx-auto max-w-[96rem] px-4 pt-3 pb-8 sm:px-8 md:pt-8">
+        <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <div className="min-w-0 flex-1 basis-72">
+            <TankName tank={tank} onRename={(name) => update({ name })} />
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              <button type="button" onClick={() => setEditingSize(true)} className="underline-offset-4 hover:text-ink hover:underline" title="Change the size">
+                {tank.size.length} × {tank.size.width} × {tank.size.height} cm
+              </button>
+              {tank.saved ? <span>Saved</span> : <Badge tone="warn">Not saved</Badge>}
+              {tank.cycling_since && (
+                <Link to={`/tanks/${tank.key}/diary`}>
+                  <Badge tone="brand">Getting ready for fish</Badge>
+                </Link>
+              )}
+              <Link to={`/tanks/${tank.key}/diary`} className="empty:hidden">
+                <WaterChangeBadge schedule={tank.water_change_schedule} />
               </Link>
-            )}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="ghost" size="sm" className="max-sm:px-2.5" disabled={!lastChange || busy} onClick={undo} title={`${undoLabel} (Ctrl+Z)`} aria-label={undoLabel}>
+              Undo
+            </Button>
+            <Button variant="ghost" size="sm" className="max-sm:px-2.5" busy={copying} onClick={copy}>
+              Copy
+            </Button>
+            <Button variant="ghost" size="sm" className="max-sm:px-2.5" onClick={() => setConfirmingDelete(true)}>
+              Remove
+            </Button>
             <Link to={`/tanks/${tank.key}/diary`} className={buttonClasses('secondary', 'sm')}>
               Diary
             </Link>
             <Button variant="secondary" size="sm" onClick={() => setSharing(true)}>
               {tank.share_token ? 'Shared' : 'Share'}
-            </Button>
-            <Button variant="secondary" size="sm" busy={copying} onClick={copy}>
-              Copy
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(true)}>
-              Remove tank
             </Button>
           </div>
         </div>
@@ -410,11 +404,11 @@ export function TankWorkspace() {
           <VisitorBanner tank={tank} loggedIn={user !== null} onSave={save} onSignUp={() => openDialog('register', 'Create an account to keep this tank.')} />
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_300px]">
+        <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_290px]">
           {/* the picker is a column on wide screens and a sheet on phones */}
-          {wide && <aside className="sticky top-20 h-[calc(100dvh-12rem)] min-h-[32rem] lg:row-span-2 xl:row-span-1">{picker}</aside>}
+          {wide && <aside className="sticky top-6 h-[calc(100dvh-3rem)] min-h-[32rem] lg:row-span-2 xl:row-span-1">{picker}</aside>}
 
-          <div className="min-w-0 space-y-6">
+          <div className="min-w-0 space-y-4">
             <TankDropZone alarm={alarm}>
               <Aquarium
                 entries={residents}
@@ -423,7 +417,7 @@ export function TankWorkspace() {
                 overlay={
                   residents.length === 0 && (
                     <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
-                      <p className="max-w-xs rounded-2xl bg-white/70 px-5 py-4 text-sm text-ink backdrop-blur dark:bg-black/40 dark:text-white">
+                      <p className="max-w-xs rounded-2xl bg-surface px-5 py-4 text-sm">
                         {wide ? (
                           <>
                             Drag a fish here, or press <strong>+</strong> next to it.
@@ -447,7 +441,7 @@ export function TankWorkspace() {
           </div>
 
           {/* not sticky, the suggestions can make it taller than the screen */}
-          <aside className="space-y-6 lg:col-start-2 xl:col-start-3 xl:row-start-1 xl:self-start">
+          <aside className="space-y-4 lg:col-start-2 xl:col-start-3 xl:row-start-1 xl:self-start">
             <StockingPanel
               tank={tank}
               byId={byId}
@@ -477,10 +471,10 @@ export function TankWorkspace() {
       </div>
 
       {pickerOpen && !wide && (
-        <div className="fixed inset-0 z-30 flex flex-col justify-end bg-ink/30" onMouseDown={(event) => event.target === event.currentTarget && setPickerOpen(false)}>
+        <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/40" onMouseDown={(event) => event.target === event.currentTarget && setPickerOpen(false)}>
           <div className="animate-rise-in flex h-[80dvh] flex-col rounded-t-3xl bg-surface p-4 shadow-[var(--shadow-pop)]">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-lg">Add fish</h2>
+              <h2 className="font-display text-xl">Add fish</h2>
               <Button variant="ghost" size="sm" onClick={() => setPickerOpen(false)}>
                 Done
               </Button>

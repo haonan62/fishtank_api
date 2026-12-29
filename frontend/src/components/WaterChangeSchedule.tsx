@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 
 import type { WaterChangeSchedule } from '../api/types'
 import { daysUntil, dueText } from '../lib/reminders'
-import { Badge, Button, Modal, TextField } from './ui'
+import { Badge, Button, Modal, TextField, chipClasses } from './ui'
 
 const PRESETS = [
   { days: 7, label: 'Every week' },
@@ -39,7 +39,7 @@ export function SchedulePanel({
   return (
     <section
       aria-label="Water change reminders"
-      className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3 text-sm ${due ? 'border-transparent bg-warn-soft' : 'border-line bg-surface'}`}
+      className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3 text-sm ${due ? 'bg-warn-soft' : 'bg-panel'}`}
     >
       <p>
         {!schedule ? (
@@ -114,7 +114,7 @@ function ScheduleDialog({
                 setDraft(String(preset.days))
                 setError(null)
               }}
-              className={`rounded-full px-3 py-1.5 text-sm font-medium ${draft === String(preset.days) ? 'bg-brand text-on-brand' : 'bg-surface-2 text-muted hover:text-ink'}`}
+              className={chipClasses(draft === String(preset.days))}
             >
               {preset.label}
             </button>

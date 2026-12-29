@@ -18,25 +18,3 @@ export function TemperamentBadge({ fish }: { fish: Fish }) {
     </Badge>
   )
 }
-
-export function SchoolBadge({ fish }: { fish: Fish }) {
-  if (fish.minimum_group_size === null) return null
-  return (
-    <Badge tone="brand" title={`A schooling fish, keep at least ${fish.minimum_group_size} together`}>
-      Groups of {fish.minimum_group_size}+
-    </Badge>
-  )
-}
-
-export function WaterBadges({ fish }: { fish: Fish }) {
-  return (
-    <>
-      <Badge title="Water temperature">
-        {fish.minimum_temperature}–{fish.maximum_temperature} °C
-      </Badge>
-      <Badge title="pH">
-        pH {fish.minimum_ph}–{fish.maximum_ph}
-      </Badge>
-    </>
-  )
-}

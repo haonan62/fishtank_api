@@ -19,7 +19,7 @@ function errorsFrom(reason: unknown, fields: Record<string, string>): Errors {
 
 function Section({ title, description, children, danger = false }: { title: string; description: string; children: ReactNode; danger?: boolean }) {
   return (
-    <section className={`rounded-2xl border bg-surface p-6 shadow-[var(--shadow-card)] ${danger ? 'border-danger/40' : 'border-line'}`}>
+    <section className={`rounded-2xl p-6 ${danger ? 'border border-danger/40' : 'bg-panel'}`}>
       <h2 className={`font-display text-xl ${danger ? 'text-danger' : ''}`}>{title}</h2>
       <p className="mt-1 mb-5 text-sm text-muted">{description}</p>
       {children}
@@ -204,9 +204,9 @@ export function Account() {
     )
   }
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-2xl px-4 pt-3 pb-8 sm:px-6 md:pt-8">
       <header className="mb-8">
-        <h1 className="font-display text-3xl sm:text-4xl">Account</h1>
+        <h1 className="font-display text-4xl sm:text-[2.8rem] sm:leading-tight">Account</h1>
         <p className="mt-2 text-muted">
           {user.username}
           {user.role === 'admin' && ' · admin'} · joined {timeAgo(user.created_at)}

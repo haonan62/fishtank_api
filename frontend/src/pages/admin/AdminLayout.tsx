@@ -28,8 +28,8 @@ export function useAdminData() {
 }
 
 const linkClasses = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
-    isActive ? 'bg-brand-soft text-brand-strong' : 'text-muted hover:bg-surface-2 hover:text-ink'
+  `flex items-center justify-between gap-3 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+    isActive ? 'bg-brand-soft text-ink' : 'text-muted hover:bg-surface-2 hover:text-ink'
   }`
 
 function AdminPortal() {
@@ -82,8 +82,7 @@ function AdminPortal() {
       <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
         <div className="flex h-16 items-center gap-2 px-4">
           <Logo />
-          <span className="font-display text-xl sm:hidden">Fishtank</span>
-          <span className="rounded-md bg-ink px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-bg uppercase">Admin</span>
+          <span className="rounded-md bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted">Admin</span>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible">
           <NavLink to="/admin/fish" end className={linkClasses}>

@@ -86,7 +86,7 @@ export function FishDetail({ fish, actions = true }: { fish: Fish; actions?: boo
           {fish.retired && <Badge tone="neutral">Retired</Badge>}
           <Badge>{fish.family_name}</Badge>
         </div>
-        <h2 className="font-display text-3xl leading-tight">{displayName(fish)}</h2>
+        <h2 className="font-display text-4xl leading-tight">{displayName(fish)}</h2>
         {fish.common_name && <p className="text-muted italic">{fish.scientific_name}</p>}
       </header>
 
@@ -98,7 +98,7 @@ export function FishDetail({ fish, actions = true }: { fish: Fish; actions?: boo
       {isSoloOnly(fish) && !fish.retired && actions && <SuggestTemperament fish={fish} />}
 
       <section className="space-y-2">
-        <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">Behaviour</h3>
+        <h3 className="text-sm font-medium">Behaviour</h3>
         <ul className="space-y-1 text-sm">
           <li>{crossSpeciesSummary(fish)}</li>
           <li>{IN_SPECIES_TEXT[fish.in_species_temperament]}</li>
@@ -108,7 +108,7 @@ export function FishDetail({ fish, actions = true }: { fish: Fish; actions?: boo
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">Water it needs</h3>
+        <h3 className="text-sm font-medium">Water it needs</h3>
         <WaterRow label="Temperature" min={fish.minimum_temperature} max={fish.maximum_temperature} unit=" °C" scale={SCALES.temperature} />
         <WaterRow label="pH" min={fish.minimum_ph} max={fish.maximum_ph} unit="" scale={SCALES.ph} />
         <WaterRow label="Hardness" min={fish.minimum_water_hardness} max={fish.maximum_water_hardness} unit=" dGH" scale={SCALES.hardness} />

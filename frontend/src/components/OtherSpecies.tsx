@@ -6,7 +6,7 @@ import { KIND_INFO, SPECIES_KINDS, countKinds, matchesSpecies } from '../lib/oth
 import { CountStepper } from './CountStepper'
 import { Row, SCALES, WaterRow } from './FishDetail'
 import { SidePanel } from './SidePanel'
-import { Badge, Button, Modal, inputClasses } from './ui'
+import { Badge, Button, Modal, chipClasses, inputClasses } from './ui'
 
 const POSITIONS: Record<NonNullable<OtherSpecies['position']>, string> = {
   foreground: 'In the front',
@@ -29,29 +29,26 @@ export function SpeciesCard({ species, onOpen }: { species: OtherSpecies; onOpen
     <button
       type="button"
       onClick={() => onOpen(species)}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-brand/50"
+      className="group flex flex-col overflow-hidden rounded-xl bg-panel text-left transition-colors hover:bg-surface-2"
     >
-      <span className="relative block aspect-[4/3] w-full overflow-hidden bg-surface-2">
-        <img src={species.picture.url} alt={`${species.common_name}, ${species.picture.credit}`} loading="lazy" className="size-full object-cover" />
-        <span className="absolute right-1.5 bottom-1.5 max-w-[90%] truncate rounded bg-black/55 px-1.5 py-0.5 text-[10px] text-white">
-          {species.picture.credit}
+      <img
+        src={species.picture.url}
+        alt={`${species.common_name}, ${species.picture.credit}`}
+        loading="lazy"
+        className="h-60 w-full bg-surface-2 object-cover"
+      />
+      <span className="flex w-full flex-1 flex-col px-4 pt-3 pb-4">
+        <span className="flex items-start justify-between gap-3">
+          <span className="truncate text-lg">{species.common_name}</span>
+          <span className="mt-1">
+            <DifficultyBadge species={species} />
+          </span>
         </span>
-      </span>
-      <span className="flex flex-1 flex-col gap-2 p-4">
-        <span className="min-w-0">
-          <span className="block truncate font-medium group-hover:text-brand-strong">{species.common_name}</span>
-          <span className="block truncate text-sm text-muted italic">{species.scientific_name}</span>
+        <span className="text-sm text-muted">
+          {species.minimum_temperature}–{species.maximum_temperature} °C, pH {species.minimum_ph}–{species.maximum_ph}
+          {species.light && `, ${species.light} light`}
         </span>
-        <span className="mt-auto flex flex-wrap gap-1.5">
-          <DifficultyBadge species={species} />
-          {species.light && <Badge>{capitalised(species.light)} light</Badge>}
-          <Badge title="Water temperature">
-            {species.minimum_temperature}–{species.maximum_temperature} °C
-          </Badge>
-          <Badge title="pH">
-            pH {species.minimum_ph}–{species.maximum_ph}
-          </Badge>
-        </span>
+        <span className="mt-auto block w-full truncate pt-2 text-xs text-muted">Photo: {species.picture.credit}</span>
       </span>
     </button>
   )
@@ -80,13 +77,13 @@ export function SpeciesPanel({ species, warnings = [], onClose }: { species: Oth
             <DifficultyBadge species={species} />
             <Badge>{species.family_name}</Badge>
           </div>
-          <h2 className="font-display text-3xl leading-tight">{species.common_name}</h2>
+          <h2 className="font-display text-4xl leading-tight">{species.common_name}</h2>
           <p className="text-muted italic">{species.scientific_name}</p>
         </header>
         {warnings.length > 0 && <WarningList warnings={warnings} />}
         {species.note && <p className="text-sm">{species.note}</p>}
         <section className="space-y-3">
-          <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">Water it needs</h3>
+          <h3 className="text-sm font-medium">Water it needs</h3>
           <WaterRow label="Temperature" min={species.minimum_temperature} max={species.maximum_temperature} unit=" °C" scale={SCALES.temperature} />
           <WaterRow label="pH" min={species.minimum_ph} max={species.maximum_ph} unit="" scale={SCALES.ph} />
           {species.minimum_water_hardness !== null && species.maximum_water_hardness !== null && (
@@ -181,7 +178,7 @@ function SpeciesPicker({
             type="button"
             aria-pressed={kind === entry}
             onClick={() => setKind(entry)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium ${kind === entry ? 'bg-brand text-on-brand' : 'bg-surface-2 text-muted hover:text-ink'}`}
+            className={chipClasses(kind === entry)}
           >
             {capitalised(KIND_INFO[entry].many)}
           </button>
@@ -219,7 +216,7 @@ function SpeciesPicker({
                 onClick={() => onCount(entry.key, count + 1)}
                 disabled={busy}
                 aria-label={`Add one ${entry.common_name}`}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line text-lg leading-none text-brand hover:border-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg leading-none text-ink hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 +
               </button>
@@ -256,9 +253,9 @@ export function OtherSpeciesList({
   const byKey = useMemo(() => new Map(species.map((entry) => [entry.key, entry])), [species])
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5" aria-labelledby="other-species-title">
+    <section className="rounded-2xl bg-panel p-5" aria-labelledby="other-species-title">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="other-species-title" className="font-display text-lg">
+        <h2 id="other-species-title" className="font-display text-xl">
           Plants, shrimp and snails
         </h2>
         {tank && onCount ? (

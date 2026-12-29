@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 
 import type { Fish, OtherSpecies } from '../api/types'
 import { displayName, tankLevel, type TankLevel } from '../lib/fish'
+import { AquariumScene } from './AquariumScene'
 import { FishArt } from './FishArt'
 import { SpeciesArt } from './SpeciesArt'
 
@@ -19,7 +20,7 @@ export interface AquariumSpecies {
 const LEVEL_BANDS: Record<TankLevel, [number, number]> = {
   top: [0.08, 0.3],
   middle: [0.34, 0.58],
-  bottom: [0.62, 0.8],
+  bottom: [0.62, 0.78],
 }
 // a tank of hundreds of fish would be a blur, a few of each species give the picture
 const MAX_DRAWN_PER_SPECIES = 4
@@ -86,21 +87,9 @@ export function Aquarium({
             ? `A tank with ${named.join(', ')}`
             : 'An empty tank'
       }
-      className={`relative overflow-hidden rounded-3xl border border-white/40 shadow-[var(--shadow-card)] ${className}`}
-      style={{ background: 'linear-gradient(180deg, var(--color-water-top) 0%, var(--color-water-bottom) 100%)' }}
+      className={`relative overflow-hidden rounded-[1.75rem] bg-water ${className}`}
     >
-      {/* light from above */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_30%_-10%,rgba(255,255,255,0.45),transparent_55%)]" />
-      {/* plants */}
-      <svg className="pointer-events-none absolute bottom-[10%] left-[6%] h-[45%] text-[hsl(150_40%_35%)] opacity-80" viewBox="0 0 40 120" aria-hidden>
-        <path d="M20 120 C10 90 30 70 18 40 C12 25 22 10 20 0" stroke="currentColor" strokeWidth="5" fill="none" strokeLinecap="round" />
-        <path d="M22 120 C30 95 14 80 28 55" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
-      </svg>
-      <svg className="pointer-events-none absolute right-[8%] bottom-[10%] h-[35%] text-[hsl(140_35%_40%)] opacity-75" viewBox="0 0 40 120" aria-hidden>
-        <path d="M14 120 C4 90 24 64 12 30 M24 120 C34 92 20 70 32 44" stroke="currentColor" strokeWidth="5" fill="none" strokeLinecap="round" />
-      </svg>
-      {/* sand */}
-      <div className="absolute inset-x-0 bottom-0 h-[12%] rounded-b-3xl bg-sand" style={{ boxShadow: 'inset 0 6px 12px rgb(0 0 0 / 0.08)' }} />
+      <AquariumScene />
       {standing.map(({ species, index, seed }) => {
         const floating = species.position === 'floating'
         const size = Math.max(species.kind === 'plant' ? 34 : 22, width * SPECIES_WIDTHS[species.kind])
@@ -113,7 +102,7 @@ export function Aquarium({
         }
         return (
           <div key={`${species.key}-${index}`} className="absolute" style={style} title={species.common_name}>
-            <SpeciesArt kind={species.kind} className="block w-full drop-shadow-[0_2px_2px_rgba(0,0,0,0.15)]" />
+            <SpeciesArt kind={species.kind} className="block w-full" />
           </div>
         )
       })}
@@ -143,7 +132,7 @@ export function Aquarium({
           <div key={`${fish.id}-${index}`} className="animate-swim absolute" style={style} title={decorative ? undefined : displayName(fish)}>
             {/* the drawing looks left, swimming starts to the right */}
             <div className="animate-bob -scale-x-100">
-              <FishArt fish={fish} className="w-full drop-shadow-[0_2px_2px_rgba(0,0,0,0.15)]" />
+              <FishArt fish={fish} className="w-full" />
             </div>
           </div>
         )

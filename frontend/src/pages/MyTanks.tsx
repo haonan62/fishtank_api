@@ -20,17 +20,14 @@ function TankCard({ tank, onRemove }: { tank: Fishtank; onRemove: (tank: Fishtan
   const { byId } = useCatalogue()
   const total = tank.fish.reduce((sum, entry) => sum + entry.count, 0)
   return (
-    <div className="group relative flex flex-col rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] transition hover:border-brand/50">
+    <div className="group relative flex flex-col rounded-2xl bg-panel transition-colors hover:bg-surface-2">
       <Link to={`/tanks/${tank.key}`} className="flex flex-1 flex-col p-5">
-        <div
-          className="mb-4 flex h-24 items-center justify-center gap-1 overflow-hidden rounded-xl px-3"
-          style={{ background: 'linear-gradient(180deg, var(--color-water-top), var(--color-water-bottom))' }}
-        >
+        <div className="mb-4 flex h-28 items-center justify-center gap-2 overflow-hidden rounded-xl bg-water px-3">
           {tank.fish.slice(0, 5).map((entry) => {
             const fish = byId.get(entry.id)
             return fish ? <FishArt key={entry.id} fish={fish} className="w-12 shrink-0" /> : null
           })}
-          {tank.fish.length === 0 && <span className="text-sm text-white/90">Empty</span>}
+          {tank.fish.length === 0 && <span className="text-sm text-muted">Empty</span>}
         </div>
         <div className="flex items-start justify-between gap-2">
           <h2 className="truncate font-medium group-hover:text-brand-strong">{tankTitle(tank)}</h2>
@@ -53,7 +50,7 @@ function TankCard({ tank, onRemove }: { tank: Fishtank; onRemove: (tank: Fishtan
         type="button"
         onClick={() => onRemove(tank)}
         aria-label={`Remove ${tankTitle(tank)}`}
-        className="absolute top-3 right-3 size-8 rounded-full bg-surface/80 text-lg leading-none text-muted opacity-0 backdrop-blur transition group-hover:opacity-100 hover:text-danger focus:opacity-100"
+        className="absolute top-3 right-3 size-8 rounded-full bg-surface text-lg leading-none text-muted opacity-0 transition group-hover:opacity-100 hover:text-danger focus:opacity-100"
       >
         ×
       </button>
@@ -93,10 +90,10 @@ export function MyTanks() {
   )
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-[90rem] px-4 pt-3 pb-8 sm:px-8 md:pt-8">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl">My tanks</h1>
+          <h1 className="font-display text-4xl sm:text-[2.8rem] sm:leading-tight">My tanks</h1>
           <p className="mt-2 text-muted">{user ? 'Your saved tanks, latest change first.' : 'Tanks you built on this device.'}</p>
         </div>
         {buildButton}
@@ -109,7 +106,7 @@ export function MyTanks() {
         <div className="space-y-10">
           {visitor.length > 0 && (
             <section>
-              <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-brand-soft px-5 py-4 text-sm text-brand-strong sm:flex-row sm:items-center sm:justify-between">
+              <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-panel px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <p>
                   {visitor.length === 1 ? 'This tank is' : 'These tanks are'} not saved and expire a day after the last change.
                 </p>

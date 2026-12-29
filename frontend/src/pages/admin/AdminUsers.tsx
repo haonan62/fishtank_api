@@ -56,7 +56,7 @@ export function AdminUsers() {
   return (
     <div className="mx-auto max-w-4xl">
       <header className="mb-6">
-        <h1 className="font-display text-3xl">Users</h1>
+        <h1 className="font-display text-4xl">Users</h1>
         <p className="mt-1 text-sm text-muted">
           {users.length} {users.length === 1 ? 'user' : 'users'}, {admins} {admins === 1 ? 'admin' : 'admins'}. Admins manage the fish
           catalogue{provider ? '. Roles are given at the login provider and count here within five minutes.' : ' and the roles of others. There is always at least one admin.'}
@@ -69,7 +69,7 @@ export function AdminUsers() {
       {loading && users.length === 0 ? (
         <LoadingBlock label="Loading users…" />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+        <div className="overflow-x-auto rounded-2xl bg-panel">
           <table className="w-full min-w-[520px] text-left text-sm">
             <thead className="border-b border-line text-xs text-muted">
               <tr>
