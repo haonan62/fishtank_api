@@ -2,14 +2,14 @@ import { Fragment, useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import type { Fish } from '../api/types'
-import { CatalogueTabs } from '../components/CatalogueTabs'
+import { CatalogueHeader } from '../components/CatalogueTabs'
 import { FishImage } from '../components/FishArt'
-import { SchoolBadge, TemperamentBadge, WaterBadges } from '../components/FishBadges'
+import { TemperamentBadge } from '../components/FishBadges'
 import { FishPanel } from '../components/FishDetail'
 import { EMPTY_FILTER, FishFilters, filterFish, type FishFilter } from '../components/FishFilters'
-import { Button, EmptyState, ErrorNotice, LoadingBlock, inputClasses } from '../components/ui'
+import { Button, EmptyState, ErrorNotice, LoadingBlock, filterFieldClasses } from '../components/ui'
 import { useCatalogue } from '../lib/catalogue'
-import { displayName, photosFirst } from '../lib/fish'
+import { displayName, photosFirst, temperamentGroup } from '../lib/fish'
 import { usePageTitle } from '../lib/usePageTitle'
 
 const PAGE_SIZE = 48
@@ -22,24 +22,32 @@ const SORTERS: Record<Sort, (a: Fish, b: Fish) => number> = {
   temperature: (a, b) => a.minimum_temperature - b.minimum_temperature || a.maximum_temperature - b.maximum_temperature,
 }
 
-export function FishCard({ fish, onOpen }: { fish: Fish; onOpen: (fish: Fish) => void }) {
+const range = (low: number, high: number) => (low === high ? `${low}` : `${low}–${high}`)
+
+export function FishCard({ fish, onOpen, wide = false }: { fish: Fish; onOpen: (fish: Fish) => void; wide?: boolean }) {
+  const picture = fish.pictures[0]
   return (
     <button
       type="button"
       onClick={() => onOpen(fish)}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-brand/50"
+      className={`group flex flex-col overflow-hidden rounded-xl bg-panel text-left transition-colors hover:bg-surface-2 ${wide ? 'xl:col-span-2' : ''}`}
     >
-      <FishImage fish={fish} className="aspect-[4/3] w-full" showCredit />
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="min-w-0">
-          <h3 className="truncate font-medium group-hover:text-brand-strong">{displayName(fish)}</h3>
-          <p className="truncate text-sm text-muted italic">{fish.common_name ? fish.scientific_name : fish.family_name}</p>
+      <FishImage fish={fish} className="h-60 w-full" />
+      <div className="flex w-full flex-1 flex-col px-4 pt-3 pb-4">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="truncate text-lg">{displayName(fish)}</h3>
+          {/* peaceful is what most are, only the others say so */}
+          {temperamentGroup(fish) !== 'peaceful' && (
+            <span className="mt-1">
+              <TemperamentBadge fish={fish} />
+            </span>
+          )}
         </div>
-        <div className="mt-auto flex flex-wrap gap-1.5">
-          <TemperamentBadge fish={fish} />
-          <SchoolBadge fish={fish} />
-          <WaterBadges fish={fish} />
-        </div>
+        <p className="text-sm text-muted">
+          {range(fish.minimum_temperature, fish.maximum_temperature)} °C, pH {range(fish.minimum_ph, fish.maximum_ph)}
+          {fish.minimum_group_size !== null && `, groups of ${fish.minimum_group_size}+`}
+        </p>
+        <p className="mt-auto truncate pt-2 text-xs text-muted">{picture ? `Photo: ${picture.credit}` : fish.scientific_name}</p>
       </div>
     </button>
   )
@@ -67,70 +75,65 @@ export function Catalogue() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <CatalogueTabs />
-      <header className="mb-8">
-        <h1 className="font-display text-3xl sm:text-4xl">Fish catalogue</h1>
-        <p className="mt-2 text-muted">
-          {fish.length ? `${fish.length.toLocaleString()} species` : 'Every species'} from FishBase and aqua-fish.net. Open one to
-          see the water it needs and who it gets along with.
-        </p>
-      </header>
+    <div className="mx-auto max-w-[90rem] px-4 pt-3 pb-8 sm:px-8 md:pt-8">
+      <CatalogueHeader
+        title="Fish"
+        intro="The water each fish needs, and who it gets along with."
+        search={filter.search}
+        onSearch={(search) => changeFilter({ ...filter, search })}
+        searchLabel={fish.length ? `Search ${fish.length.toLocaleString()} fish` : 'Search fish'}
+      />
+      <FishFilters fish={fish} filter={filter} onChange={changeFilter} />
 
-      <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <FishFilters fish={fish} filter={filter} onChange={changeFilter} />
-        </aside>
-
-        <section aria-label="Results">
-          {error && <ErrorNotice message={error} onRetry={reload} />}
-          {loading && !fish.length ? (
-            <LoadingBlock label="Loading the catalogue…" />
-          ) : (
-            <>
-              <div className="mb-4 flex items-center justify-between gap-4">
-                <p className="text-sm text-muted" aria-live="polite">
-                  {results.length.toLocaleString()} {results.length === 1 ? 'fish' : 'fish'}
-                </p>
-                <label className="flex items-center gap-2 text-sm whitespace-nowrap text-muted">
-                  Sort by
-                  <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} className={`${inputClasses} h-9 w-auto`}>
-                    <option value="name">Name</option>
-                    <option value="family">Family</option>
-                    <option value="temperature">Temperature</option>
-                  </select>
-                </label>
+      <section aria-label="Results" className="mt-6">
+        {error && <ErrorNotice message={error} onRetry={reload} />}
+        {loading && !fish.length ? (
+          <LoadingBlock label="Loading the catalogue…" />
+        ) : (
+          <>
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <p className="text-sm text-muted" aria-live="polite">
+                {results.length.toLocaleString()} fish
+              </p>
+              <label className="flex items-center gap-2 text-sm whitespace-nowrap text-muted">
+                Sort by
+                <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} className={`${filterFieldClasses} w-auto`}>
+                  <option value="name">Name</option>
+                  <option value="family">Family</option>
+                  <option value="temperature">Temperature</option>
+                </select>
+              </label>
+            </div>
+            {results.length === 0 ? (
+              <EmptyState title="No fish match" action={<Button variant="secondary" onClick={() => changeFilter(EMPTY_FILTER)}>Clear filters</Button>}>
+                Try a shorter name or fewer filters.
+              </EmptyState>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {results.slice(0, shown).map((entry, index) => (
+                  <Fragment key={entry.id}>
+                    {/* says why the order starts again here */}
+                    {index === withPhoto && (
+                      <h2 className={`col-span-full font-display text-xl ${index > 0 ? 'mt-6' : ''}`}>
+                        No photo yet <span className="font-sans text-sm text-muted">{(results.length - withPhoto).toLocaleString()} fish</span>
+                      </h2>
+                    )}
+                    {/* a wide photo at the start of one row and the end of the next */}
+                    <FishCard fish={entry} onOpen={open} wide={index < withPhoto && (index % 6 === 0 || index % 6 === 5)} />
+                  </Fragment>
+                ))}
               </div>
-              {results.length === 0 ? (
-                <EmptyState title="No fish match" action={<Button variant="secondary" onClick={() => changeFilter(EMPTY_FILTER)}>Clear filters</Button>}>
-                  Try a shorter name or fewer filters.
-                </EmptyState>
-              ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {results.slice(0, shown).map((entry, index) => (
-                    <Fragment key={entry.id}>
-                      {/* says why the order starts again here */}
-                      {index === withPhoto && (
-                        <h2 className={`col-span-full font-display text-lg ${index > 0 ? 'mt-6' : ''}`}>
-                          No photo yet <span className="font-sans text-sm text-muted">{(results.length - withPhoto).toLocaleString()} fish</span>
-                        </h2>
-                      )}
-                      <FishCard fish={entry} onOpen={open} />
-                    </Fragment>
-                  ))}
-                </div>
-              )}
-              {shown < results.length && (
-                <div className="mt-8 flex justify-center">
-                  <Button variant="secondary" onClick={() => setShown(shown + PAGE_SIZE)}>
-                    Show more ({(results.length - shown).toLocaleString()} left)
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      </div>
+            )}
+            {shown < results.length && (
+              <div className="mt-8 flex justify-center">
+                <Button variant="secondary" onClick={() => setShown(shown + PAGE_SIZE)}>
+                  Show more ({(results.length - shown).toLocaleString()} left)
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
 
       <FishPanel fish={openFish} onClose={close} />
     </div>

@@ -26,13 +26,13 @@ export function CountStepper({
   }
 
   return (
-    <div className="flex items-center rounded-full border border-line">
+    <div className="flex items-center">
       <button
         type="button"
         onClick={() => onChange(count - 1)}
         disabled={busy}
         aria-label={`One ${name} less`}
-        className="size-8 rounded-l-full text-lg leading-none hover:bg-surface-2 disabled:opacity-50"
+        className="size-9 rounded-full bg-brand-soft text-lg leading-none hover:brightness-95 disabled:opacity-50"
       >
         −
       </button>
@@ -43,14 +43,14 @@ export function CountStepper({
         onBlur={commit}
         onKeyDown={(event) => event.key === 'Enter' && (event.target as HTMLInputElement).blur()}
         aria-label={`Number of ${name}`}
-        className="h-8 w-10 bg-transparent text-center text-sm tabular-nums focus:outline-none"
+        className="h-8 w-10 bg-transparent text-center text-sm tabular-nums rounded-md"
       />
       <button
         type="button"
         onClick={() => onChange(count + 1)}
         disabled={busy || !canAdd || count >= COUNT_MAX}
         aria-label={`One more ${name}`}
-        className="size-8 rounded-r-full text-lg leading-none hover:bg-surface-2 disabled:opacity-50"
+        className="size-9 rounded-full bg-brand-soft text-lg leading-none hover:brightness-95 disabled:opacity-50"
       >
         +
       </button>

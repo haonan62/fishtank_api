@@ -12,8 +12,6 @@ const LEVELS: Record<StockingLevel, { label: string; bar: string; text: string }
 // the bar runs to 125%, so an overstocked tank shows how far over it is
 const BAR_MAX_SHARE = 1.25
 
-const ICONS: Record<TankWarning['kind'], string> = { overstocked: '!', group: '⋯', room: '↔', filter: '≋' }
-
 function WarningRow({
   warning,
   fish,
@@ -29,16 +27,8 @@ function WarningRow({
 }) {
   const missing = warning.kind === 'group' ? warning.minimum - warning.count : 0
   return (
-    <li className="flex gap-3 py-3">
-      <span
-        aria-hidden
-        className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-          warning.kind === 'overstocked' ? 'bg-danger-soft text-danger' : 'bg-warn-soft text-warn'
-        }`}
-      >
-        {ICONS[warning.kind]}
-      </span>
-      <div className="min-w-0 flex-1 text-sm">
+    <li className={`rounded-xl px-4 py-3 ${warning.kind === 'overstocked' ? 'bg-danger-soft' : 'bg-tip text-on-tip'}`}>
+      <div className="text-sm">
         {warning.kind === 'group' && fish ? (
           <p>
             <strong className="font-medium">{displayName(fish)}</strong> is a schooling fish. Keep at least {warning.minimum} together,
@@ -90,9 +80,9 @@ export function StockingPanel({
   const width = `${Math.min(stocking.share, BAR_MAX_SHARE) / BAR_MAX_SHARE * 100}%`
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5" aria-labelledby="stocking-title">
+    <section className="rounded-2xl bg-panel p-5" aria-labelledby="stocking-title">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="stocking-title" className="font-display text-lg">
+        <h2 id="stocking-title" className="font-display text-xl">
           Stocking
         </h2>
         <span className={`text-sm font-medium ${level.text}`}>
@@ -102,7 +92,7 @@ export function StockingPanel({
       </div>
 
       <div
-        className="relative mt-4 h-2.5 rounded-full bg-surface-2"
+        className="relative mt-4 h-1.5 rounded-full bg-ink/10"
         role="meter"
         aria-label="How full the tank is"
         aria-valuemin={0}
@@ -128,7 +118,7 @@ export function StockingPanel({
       )}
 
       {warnings.length > 0 && (
-        <ul className="mt-2 divide-y divide-line border-t border-line" aria-label="Advice for this tank">
+        <ul className="mt-4 space-y-2" aria-label="Advice for this tank">
           {warnings.map((warning) => (
             <WarningRow
               key={`${warning.kind}-${'fish_id' in warning ? warning.fish_id : ''}`}

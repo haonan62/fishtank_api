@@ -1,55 +1,82 @@
 @import 'tailwindcss';
 
-/* Semantic colours, components use these names only, so dark mode is a change of values here */
+/* The look follows Material 3, kept minimal: white pages, quiet panels without borders, one green.
+   Semantic colours, components use these names only, so dark mode is a change of values here */
 @theme {
-  --color-bg: #f6f8f7;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-2: #eef3f2;
-  --color-ink: #12313a;
-  --color-muted: #5b7279;
-  --color-line: #dbe5e3;
-  --color-brand: #0e6a7b;
-  --color-brand-strong: #0a5361;
-  --color-brand-soft: #dff1f0;
+  /* cards and panels on the page, and what stands out on them */
+  --color-panel: #f6f7f3;
+  --color-surface-2: #ebede5;
+  --color-ink: #1a1c16;
+  --color-muted: #5a5e52;
+  --color-line: #e1e4da;
+  --color-outline: #8a8e80;
+  --color-brand: #4c662b;
+  --color-brand-strong: #354e15;
+  --color-brand-soft: #dce7c7;
   --color-on-brand: #ffffff;
-  --color-danger: #c4462b;
-  --color-danger-soft: #fbe9e4;
-  --color-ok: #2f7d4f;
-  --color-ok-soft: #e3f3e8;
-  --color-warn: #9a6a00;
-  --color-warn-soft: #fbf1d9;
-  --color-water-top: #bfe9ee;
-  --color-water-bottom: #4fa3b5;
-  --color-sand: #e9dcc0;
+  /* the one panel to look at first */
+  --color-highlight: #cdeda3;
+  --color-on-highlight: #354e15;
+  --color-tip: #bcece7;
+  --color-on-tip: #1f4e4b;
+  --color-danger: #ba1a1a;
+  --color-danger-soft: #ffdad6;
+  --color-on-danger: #ffffff;
+  --color-ok: #35682d;
+  --color-ok-soft: #dff0d5;
+  --color-warn: #765400;
+  --color-warn-soft: #ffeec4;
+  --color-water: #d3e8d8;
+  --color-water-far: #bcd9c2;
+  --color-plant-mid: #8fbb8b;
+  --color-plant-near: #4c7a3c;
+  --color-plant-dark: #2f5526;
+  --color-sand: #e0d2a8;
+  --color-sand-far: #cbb988;
+  --color-wood: #5a4635;
 
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Fraunces Variable', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-sans: 'Roboto Flex Variable', Roboto, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  /* headings are set apart by size, not by weight or another typeface */
+  --font-display: var(--font-sans);
 
-  --shadow-card: 0 1px 2px rgb(18 49 58 / 0.06), 0 4px 16px rgb(18 49 58 / 0.06);
-  --shadow-pop: 0 8px 32px rgb(18 49 58 / 0.18);
+  --shadow-pop: 0 1px 3px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.12);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #0b1a1f;
-    --color-surface: #11252c;
-    --color-surface-2: #163038;
-    --color-ink: #e3eff0;
-    --color-muted: #93abb0;
-    --color-line: #23414a;
-    --color-brand: #4cc2cf;
-    --color-brand-strong: #79d6df;
-    --color-brand-soft: #14373f;
-    --color-on-brand: #062026;
-    --color-danger: #f08a70;
-    --color-danger-soft: #3a1d17;
-    --color-ok: #6fcf95;
-    --color-ok-soft: #163325;
-    --color-warn: #e8c060;
-    --color-warn-soft: #362a10;
-    --color-water-top: #1b5866;
-    --color-water-bottom: #0b2b35;
-    --color-sand: #4a4130;
+    --color-bg: #121311;
+    --color-surface: #1b1d19;
+    --color-panel: #1d1f1a;
+    --color-surface-2: #2b2e27;
+    --color-ink: #e3e4da;
+    --color-muted: #aeb3a4;
+    --color-line: #34372f;
+    --color-outline: #8a8e80;
+    --color-brand: #b1d18a;
+    --color-brand-strong: #cdeda3;
+    --color-brand-soft: #3a4530;
+    --color-on-brand: #1f3701;
+    --color-highlight: #354e15;
+    --color-on-highlight: #cdeda3;
+    --color-tip: #1f4e4b;
+    --color-on-tip: #bcece7;
+    --color-danger: #ffb4ab;
+    --color-danger-soft: #5c1512;
+    --color-on-danger: #690005;
+    --color-ok: #a0d490;
+    --color-ok-soft: #22391c;
+    --color-warn: #eec25a;
+    --color-warn-soft: #3d2f0b;
+    --color-water: #26382d;
+    --color-water-far: #2f4637;
+    --color-plant-mid: #3f6146;
+    --color-plant-near: #4c7a3c;
+    --color-plant-dark: #28471f;
+    --color-sand: #5b5238;
+    --color-sand-far: #4a432e;
+    --color-wood: #3a2d22;
   }
 }
 

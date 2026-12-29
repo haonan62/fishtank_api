@@ -13,7 +13,7 @@ export function GuidePanel({ guide, litres, busy, onAdd, onStop }: { guide: Guid
   const step = GUIDE_STEPS[at]!
   const ready = guide.step === 'ready'
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5" aria-labelledby="guide-title">
+    <section className="rounded-2xl bg-panel p-5" aria-labelledby="guide-title">
       <p className="flex flex-wrap justify-between gap-2 text-sm text-muted">
         <span>
           New tank guide · day {dayOf(guide.since)} · step {at + 1} of {GUIDE_STEPS.length}

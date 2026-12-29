@@ -1,8 +1,8 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core'
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 
 import type { Fish, Fishtank, Suggestions, TankSize } from '../api/types'
-import { alarmTitle, displayName, formatRange, waterConditions, type Range, type WaterNeeds } from '../lib/fish'
+import { alarmTitle, displayName, formatRange, temperamentGroup, waterConditions, type Range, type WaterNeeds } from '../lib/fish'
 import { timeLeft } from '../lib/time'
 import { tankTitle } from '../lib/useMyTanks'
 import { CountStepper } from './CountStepper'
@@ -72,7 +72,7 @@ function PickerRow({
         disabled={blocked || busy}
         title={blocked ? reason : `Add one ${displayName(fish)}`}
         aria-label={`Add one ${displayName(fish)}`}
-        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line text-lg leading-none text-brand hover:border-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted disabled:hover:border-line disabled:hover:bg-transparent"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg leading-none text-ink hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
       >
         +
       </button>
@@ -117,7 +117,7 @@ export function FishPicker({
   const blockedCount = fish.filter((entry) => incompatible.has(entry.id)).length
 
   return (
-    <div ref={setNodeRef} className={`flex h-full flex-col rounded-2xl transition-colors ${isOver ? 'bg-danger-soft' : ''}`}>
+    <div ref={setNodeRef} className={`flex h-full flex-col rounded-xl transition-colors ${isOver ? 'bg-danger-soft' : ''}`}>
       <div className="space-y-3 pb-3">
         <FishFilters fish={fish} filter={filter} onChange={setFilter} compact />
         <label className="flex items-center gap-2 text-sm text-muted">
@@ -178,8 +178,9 @@ function ResidentRow({
       </button>
       <button type="button" onClick={() => onOpen(resident.fish)} className="min-w-0 flex-1 text-left">
         <span className="block truncate text-sm font-medium">{displayName(resident.fish)}</span>
-        <span className="flex gap-1.5 pt-0.5">
-          <TemperamentBadge fish={resident.fish} />
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          {resident.fish.minimum_temperature}–{resident.fish.maximum_temperature} °C, pH {resident.fish.minimum_ph}–{resident.fish.maximum_ph}
+          {temperamentGroup(resident.fish) !== 'peaceful' && <TemperamentBadge fish={resident.fish} />}
           {resident.fish.retired && <Badge>Retired</Badge>}
         </span>
       </button>
@@ -217,9 +218,9 @@ export function ResidentList({
 }) {
   const total = residents.reduce((sum, resident) => sum + resident.count, 0)
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5">
+    <section className="rounded-2xl bg-panel p-5">
       <div className="mb-1 flex items-baseline justify-between">
-        <h2 className="font-display text-lg">In this tank</h2>
+        <h2 className="font-display text-xl">In this tank</h2>
         <span className="text-sm text-muted">
           {residents.length} species · {total} fish
         </span>
@@ -239,18 +240,15 @@ export function ResidentList({
 
 // --- the water every fish is happy in ---
 
-function Condition({ label, range, unit, digits, scale, icon }: { label: string; range: Range | null; unit: string; digits?: number; scale: [number, number]; icon: ReactNode }) {
+function Condition({ label, range, unit, digits, scale }: { label: string; range: Range | null; unit: string; digits?: number; scale: [number, number] }) {
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="flex items-center gap-2 text-sm text-muted">
-          <span aria-hidden>{icon}</span>
-          {label}
-        </span>
+        <span className="text-sm font-medium">{label}</span>
         {range ? (
-          <span className="font-display text-xl tabular-nums">{formatRange(range, unit, digits)}</span>
+          <span className="font-display text-2xl tabular-nums">{formatRange(range, unit, digits)}</span>
         ) : (
-          <span className="text-sm text-muted">Nothing suits all</span>
+          <span className="text-sm">Nothing suits all</span>
         )}
       </div>
       {range && <RangeBar min={range.min} max={range.max} scale={scale} highlight={[range.min, range.max]} />}
@@ -265,20 +263,20 @@ export function WaterPanel({ residents, others }: { residents: Resident[]; other
     others,
   )
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5">
-      <h2 className="font-display text-lg">Water to keep</h2>
+    <section className="rounded-2xl bg-highlight p-5 text-on-highlight">
+      <h2 className="font-display text-xl">Water for everyone</h2>
       {water === null ? (
-        <p className="mt-3 text-sm text-muted">Add fish to see the water they all need.</p>
+        <p className="mt-3 text-sm">Add fish to see the water they all need.</p>
       ) : (
         <>
-          <p className="mt-1 mb-5 text-sm text-muted">
+          <p className="mt-1 mb-5 text-sm">
             What every {others.length === 0 ? 'fish' : 'animal'} in this tank is happy with.
             {water.leftOut && ' Some shrimp or snails need other water, they are left out here.'}
           </p>
           <div className="space-y-5">
-            <Condition label="Temperature" icon="🌡" range={water.temperature} unit=" °C" scale={[10, 40]} />
-            <Condition label="pH" icon="⚗" range={water.ph} unit="" digits={1} scale={[4, 10]} />
-            {(water.hardness || residents.length > 0) && <Condition label="Hardness" icon="◈" range={water.hardness} unit=" dGH" scale={[0, 40]} />}
+            <Condition label="Temperature" range={water.temperature} unit=" °C" scale={[10, 40]} />
+            <Condition label="pH" range={water.ph} unit="" digits={1} scale={[4, 10]} />
+            {(water.hardness || residents.length > 0) && <Condition label="Hardness" range={water.hardness} unit=" dGH" scale={[0, 40]} />}
           </div>
         </>
       )}
@@ -308,7 +306,7 @@ function CompanionRow({ fish, busy, onAdd, onOpen }: { fish: Fish; busy: boolean
         disabled={busy}
         title={`Add one ${displayName(fish)}`}
         aria-label={`Add one ${displayName(fish)}`}
-        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line text-lg leading-none text-brand hover:border-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted disabled:hover:border-line disabled:hover:bg-transparent"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg leading-none text-ink hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
       >
         +
       </button>
@@ -347,9 +345,9 @@ export function CompanionPanel({
   const disabled = busy || checking
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5">
+    <section className="rounded-2xl bg-panel p-5">
       <div className="mb-1 flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-lg">Suggested companions</h2>
+        <h2 className="font-display text-xl">Suggested companions</h2>
         {checking && (
           <span className="flex items-center gap-1.5 text-xs text-muted" role="status">
             <Spinner small /> finding…
@@ -428,7 +426,7 @@ export function TankName({ tank, onRename }: { tank: Fishtank; onRename: (name: 
           onKeyDown={(event) => event.key === 'Escape' && (setDraft(tank.name ?? ''), setEditing(false))}
           aria-label="Tank name"
           placeholder="Name your tank"
-          className={`${inputClasses} h-12 font-display text-2xl`}
+          className={`${inputClasses} h-14 font-display text-3xl`}
         />
       </form>
     )
@@ -440,7 +438,7 @@ export function TankName({ tank, onRename }: { tank: Fishtank; onRename: (name: 
       title="Rename"
       className="group flex min-w-0 items-center gap-2 rounded-lg text-left"
     >
-      <h1 className={`truncate font-display text-3xl ${tank.name ? '' : 'text-muted'}`}>{tankTitle(tank)}</h1>
+      <h1 className={`truncate font-display text-4xl ${tank.name ? '' : 'text-muted'}`}>{tankTitle(tank)}</h1>
       <span aria-hidden className="text-muted opacity-0 transition group-hover:opacity-100">
         ✎
       </span>
@@ -498,7 +496,7 @@ export function SizeDialog({ size, onClose, onSave }: { size: TankSize; onClose:
 export function VisitorBanner({ tank, loggedIn, onSignUp, onSave }: { tank: Fishtank; loggedIn: boolean; onSignUp: () => void; onSave: () => void }) {
   if (tank.saved || !tank.expires_at) return null
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-brand-soft px-5 py-4 text-sm text-brand-strong sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl bg-panel px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
       <p>
         This tank is kept for <strong>{timeLeft(tank.expires_at)}</strong> after your last change.{' '}
         {loggedIn ? 'Save it to keep it for good.' : 'Sign up to keep it for good.'}

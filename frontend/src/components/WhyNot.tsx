@@ -57,8 +57,8 @@ export function WhyNot({
   const alternatives = similarFish(fish, candidates)
 
   return (
-    <section className="mb-6 rounded-2xl border border-line bg-surface p-5" aria-labelledby="why-not-title">
-      <h2 id="why-not-title" className="font-display text-lg">
+    <section className="mb-6 rounded-2xl bg-panel p-5" aria-labelledby="why-not-title">
+      <h2 id="why-not-title" className="font-display text-xl">
         {ownKind ? 'Why not another one?' : 'Why not in this tank?'}
       </h2>
       {failed ? (
@@ -91,7 +91,7 @@ export function WhyNot({
 
           {!ownKind && (
             <>
-              <h3 className="mt-5 text-xs font-semibold tracking-wide text-muted uppercase">Make room for it</h3>
+              <h3 className="mt-5 text-sm font-medium">Make room for it</h3>
               <p className="mt-1 text-sm">
                 It can join once {conflicts.map((conflict) => `${nameOf(conflict)}`).join(', ')} {conflicts.length === 1 ? 'is' : 'are'} out.
               </p>
@@ -108,7 +108,7 @@ export function WhyNot({
           )}
           {alternatives.length > 0 && (
             <>
-              <h3 className="mt-5 text-xs font-semibold tracking-wide text-muted uppercase">Similar fish that can join</h3>
+              <h3 className="mt-5 text-sm font-medium">Similar fish that can join</h3>
               <ul className="mt-2 grid gap-2 sm:grid-cols-2">
                 {alternatives.map((other) => (
                   <li key={other.id}>

@@ -81,15 +81,15 @@ export function AdminImport() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <header>
-        <h1 className="font-display text-3xl">Import / export</h1>
+        <h1 className="font-display text-4xl">Import / export</h1>
         <p className="mt-1 text-sm text-muted">
           Work on many fish at once in a spreadsheet. Export, edit the cells, save as CSV and import it here. Only the columns in
           the file change, an empty cell clears an optional field.
         </p>
       </header>
 
-      <section className="rounded-2xl border border-line bg-surface p-5">
-        <h2 className="font-display text-lg">1. Export</h2>
+      <section className="rounded-2xl bg-panel p-5">
+        <h2 className="font-display text-xl">1. Export</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button variant="secondary" busy={exporting === 'review'} onClick={() => exportFish('review')}>
             Fish that need review
@@ -103,8 +103,8 @@ export function AdminImport() {
         </p>
       </section>
 
-      <section className="rounded-2xl border border-line bg-surface p-5">
-        <h2 className="font-display text-lg">2. Import</h2>
+      <section className="rounded-2xl bg-panel p-5">
+        <h2 className="font-display text-xl">2. Import</h2>
         <input ref={input} type="file" accept=".csv,text/csv" onChange={choose} className="hidden" aria-label="CSV file to import" />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Button variant="secondary" busy={busy && !result} onClick={() => input.current?.click()}>

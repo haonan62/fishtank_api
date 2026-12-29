@@ -46,7 +46,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:items-end"
+        className="pointer-events-none fixed inset-x-4 bottom-24 md:bottom-6 z-50 flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:items-end"
       >
         {toasts.map((toast) => (
           <div
@@ -58,9 +58,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               aria-hidden
               className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
                 toast.tone === 'danger'
-                  ? 'bg-danger text-white'
+                  ? 'bg-danger text-on-danger'
                   : toast.tone === 'success'
-                    ? 'bg-ok text-white'
+                    ? 'bg-ok text-bg'
                     : 'bg-brand text-on-brand'
               }`}
             >

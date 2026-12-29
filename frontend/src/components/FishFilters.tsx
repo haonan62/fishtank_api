@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 import type { Fish } from '../api/types'
 import { matchesSearch, tankLevel, temperamentGroup, type TankLevel, type TemperamentGroup } from '../lib/fish'
-import { inputClasses } from './ui'
+import { chipClasses, filterFieldClasses } from './ui'
 
 export interface FishFilter {
   search: string
@@ -45,20 +45,19 @@ export function filterFish(fish: Fish[], filter: FishFilter) {
   )
 }
 
-const TEMPERAMENTS: { value: FishFilter['temperament']; label: string }[] = [
-  { value: 'all', label: 'Any temperament' },
+const TEMPERAMENTS: { value: TemperamentGroup; label: string }[] = [
   { value: 'peaceful', label: 'Peaceful' },
   { value: 'aggressive', label: 'Aggressive' },
   { value: 'solo', label: 'Solo only' },
 ]
 
-const LEVELS: { value: FishFilter['level']; label: string }[] = [
-  { value: 'all', label: 'Any level' },
+const LEVELS: { value: TankLevel; label: string }[] = [
   { value: 'top', label: 'Top' },
   { value: 'middle', label: 'Middle' },
   { value: 'bottom', label: 'Bottom' },
 ]
 
+// One of the options or none of them, pressing the chosen one again takes the filter off
 function Chips<T extends string>({
   options,
   value,
@@ -66,24 +65,19 @@ function Chips<T extends string>({
   label,
 }: {
   options: { value: T; label: string }[]
-  value: T
-  onChange: (value: T) => void
+  value: T | 'all'
+  onChange: (value: T | 'all') => void
   label: string
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
-          role="radio"
-          aria-checked={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={`h-8 rounded-full px-3 text-sm transition-colors ${
-            value === option.value
-              ? 'bg-brand text-on-brand'
-              : 'border border-line bg-surface text-muted hover:text-ink'
-          }`}
+          aria-pressed={value === option.value}
+          onClick={() => onChange(value === option.value ? 'all' : option.value)}
+          className={chipClasses(value === option.value)}
         >
           {option.label}
         </button>
@@ -92,24 +86,45 @@ function Chips<T extends string>({
   )
 }
 
-export function SearchBox({ value, onChange, placeholder = 'Search by name or family' }: { value: string; onChange: (value: string) => void; placeholder?: string }) {
+export function SearchBox({
+  value,
+  onChange,
+  placeholder = 'Search by name or family',
+  large = false,
+  className = '',
+}: {
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  large?: boolean
+  className?: string
+}) {
   return (
-    <div className="relative">
-      <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted">
-        ⌕
-      </span>
+    <div className={`relative ${className}`}>
+      <svg
+        viewBox="0 0 24 24"
+        className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted ${large ? 'left-5 size-5' : 'left-4 size-4'}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden
+      >
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.5 15.5 L21 21" />
+      </svg>
       <input
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        aria-label="Search fish"
-        className={`${inputClasses} pl-8`}
+        aria-label={placeholder}
+        className={`w-full rounded-full bg-panel text-ink placeholder:text-muted hover:bg-surface-2 ${large ? 'h-14 pr-5 pl-13' : 'h-11 pr-4 pl-10 text-sm'}`}
       />
     </div>
   )
 }
 
+// The filters in a row above the catalogue, or compact with a search box in the narrow list next to a tank
 export function FishFilters({
   fish,
   filter,
@@ -124,71 +139,80 @@ export function FishFilters({
   const families = useMemo(() => [...new Set(fish.map((entry) => entry.family_name))].sort(), [fish])
   const set = <K extends keyof FishFilter>(key: K, value: FishFilter[K]) => onChange({ ...filter, [key]: value })
 
+  const temperament = (
+    <Chips label="Temperament" options={TEMPERAMENTS} value={filter.temperament} onChange={(value) => set('temperament', value)} />
+  )
+  const water = (
+    <>
+      <input
+        type="number"
+        inputMode="decimal"
+        min={0}
+        max={45}
+        value={filter.temperature}
+        onChange={(event) => set('temperature', event.target.value)}
+        placeholder="Your °C"
+        aria-label="Fits water of this temperature, in °C"
+        title="Only fish that are happy at this temperature"
+        className={compact ? filterFieldClasses : `${filterFieldClasses} max-w-24`}
+      />
+      <input
+        type="number"
+        inputMode="decimal"
+        step={0.1}
+        min={0}
+        max={14}
+        value={filter.ph}
+        onChange={(event) => set('ph', event.target.value)}
+        placeholder="Your pH"
+        aria-label="Fits water of this pH"
+        title="Only fish that are happy at this pH"
+        className={compact ? filterFieldClasses : `${filterFieldClasses} max-w-24`}
+      />
+    </>
+  )
+  const family = (
+    <select
+      aria-label="Family"
+      value={filter.family}
+      onChange={(event) => set('family', event.target.value)}
+      className={compact ? filterFieldClasses : `${filterFieldClasses} max-w-36 sm:max-w-44`}
+    >
+      <option value="">All {families.length} families</option>
+      {families.map((entry) => (
+        <option key={entry} value={entry}>
+          {entry}
+        </option>
+      ))}
+    </select>
+  )
+  const clear = isFiltering(filter) && (
+    <button type="button" onClick={() => onChange(EMPTY_FILTER)} className="h-9 px-1 text-sm font-medium text-brand hover:underline">
+      Clear filters
+    </button>
+  )
+
+  if (compact) {
+    return (
+      <div className="space-y-3">
+        <SearchBox value={filter.search} onChange={(value) => set('search', value)} />
+        {temperament}
+        {family}
+        <div className="grid grid-cols-2 gap-2">{water}</div>
+        {clear}
+      </div>
+    )
+  }
   return (
-    <div className="space-y-3">
-      <SearchBox value={filter.search} onChange={(value) => set('search', value)} />
-      <Chips label="Temperament" options={TEMPERAMENTS} value={filter.temperament} onChange={(value) => set('temperament', value)} />
-      {!compact && <Chips label="Level in the tank" options={LEVELS} value={filter.level} onChange={(value) => set('level', value)} />}
-      <div className="grid grid-cols-2 gap-2">
-        <select
-          aria-label="Family"
-          value={filter.family}
-          onChange={(event) => set('family', event.target.value)}
-          className={`${inputClasses} col-span-2`}
-        >
-          <option value="">All {families.length} families</option>
-          {families.map((family) => (
-            <option key={family} value={family}>
-              {family}
-            </option>
-          ))}
-        </select>
-        <input
-          type="number"
-          inputMode="decimal"
-          min={0}
-          max={45}
-          value={filter.temperature}
-          onChange={(event) => set('temperature', event.target.value)}
-          placeholder="Temp. °C"
-          aria-label="Fits water of this temperature, in °C"
-          title="Only fish that are happy at this temperature"
-          className={inputClasses}
-        />
-        <input
-          type="number"
-          inputMode="decimal"
-          step={0.1}
-          min={0}
-          max={14}
-          value={filter.ph}
-          onChange={(event) => set('ph', event.target.value)}
-          placeholder="pH"
-          aria-label="Fits water of this pH"
-          title="Only fish that are happy at this pH"
-          className={inputClasses}
-        />
-      </div>
-      <div className="flex items-center justify-between gap-3 text-sm">
-        {!compact ? (
-          <label className="flex items-center gap-2 text-muted">
-            <input
-              type="checkbox"
-              checked={filter.photoOnly}
-              onChange={(event) => set('photoOnly', event.target.checked)}
-              className="size-4 accent-[var(--color-brand)]"
-            />
-            With a photo only
-          </label>
-        ) : (
-          <span />
-        )}
-        {isFiltering(filter) && (
-          <button type="button" onClick={() => onChange(EMPTY_FILTER)} className="text-brand hover:underline">
-            Clear filters
-          </button>
-        )}
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      {temperament}
+      <Chips label="Level in the tank" options={LEVELS} value={filter.level} onChange={(value) => set('level', value)} />
+      <button type="button" aria-pressed={filter.photoOnly} onClick={() => set('photoOnly', !filter.photoOnly)} className={chipClasses(filter.photoOnly)}>
+        With a photo
+      </button>
+      {family}
+      {water}
+      {clear}
     </div>
   )
 }

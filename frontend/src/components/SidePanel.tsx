@@ -9,7 +9,7 @@ export function SidePanel({ label, onClose, children }: { label: string; onClose
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-30 flex justify-end bg-ink/30" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-30 flex justify-end bg-black/40" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <aside
         role="dialog"
         aria-modal="true"

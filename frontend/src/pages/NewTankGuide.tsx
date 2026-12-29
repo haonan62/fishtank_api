@@ -12,8 +12,8 @@ export function NewTankGuide() {
   const { user } = useAuth()
   const { build, busy } = useBuildTank()
   return (
-    <article className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-3xl sm:text-4xl">Start a new tank</h1>
+    <article className="mx-auto max-w-2xl px-4 pt-3 pb-10 sm:px-6 md:pt-10">
+      <h1 className="font-display text-4xl sm:text-[2.8rem] sm:leading-tight">Start a new tank</h1>
       <p className="mt-3 text-lg text-muted">Get the water ready before the fish arrive. It takes four to eight weeks, and it is what most often goes wrong in a first tank.</p>
 
       <h2 className="mt-10 font-display text-xl">Why wait?</h2>
@@ -34,7 +34,7 @@ export function NewTankGuide() {
       <h2 className="mt-8 font-display text-xl">Step by step</h2>
       <ol className="mt-4 space-y-4">
         {GUIDE_STEPS.map((step, index) => (
-          <li key={step.key} className="flex gap-4 rounded-2xl border border-line bg-surface p-5">
+          <li key={step.key} className="flex gap-4 rounded-2xl bg-panel p-5">
             <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand-strong">
               {index + 1}
             </span>
