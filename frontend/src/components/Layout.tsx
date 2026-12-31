@@ -49,7 +49,7 @@ function UserMenu() {
         <span className="hidden max-w-32 truncate sm:inline">{user.username}</span>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 z-20 mt-2 w-48 rounded-xl border border-line bg-surface p-1 shadow-[var(--shadow-pop)]">
+        <div role="menu" className="animate-rise-in absolute right-0 z-20 mt-2 w-48 rounded-xl border border-line bg-surface p-1 shadow-[var(--shadow-pop)]">
           <p className="px-3 py-2 text-xs text-muted">
             Logged in as <span className="font-medium text-ink">{user.username}</span>
             {user.role === 'admin' && ' · admin'}
@@ -80,10 +80,23 @@ function UserMenu() {
   )
 }
 
+// the line under the header only shows once the page runs beneath it
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  return scrolled
+}
+
 export function Layout() {
   const { user, ready, openDialog } = useAuth()
   const online = useOnline()
   const due = useDueCount()
+  const scrolled = useScrolled()
   // the plants, shrimp and snails are tabs of the same page
   const inCatalogue = CATALOGUE_PATHS.includes(useLocation().pathname)
   return (
@@ -93,7 +106,7 @@ export function Layout() {
           You're offline. The fish catalogue still works, tanks need a connection.
         </p>
       )}
-      <header className="sticky top-0 z-20 bg-bg">
+      <header className={`sticky top-0 z-20 border-b bg-bg transition-colors duration-300 ${scrolled ? 'border-line' : 'border-transparent'}`}>
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
           <Logo />
           <nav className="flex items-center gap-0.5 sm:ml-6 sm:gap-1">
@@ -142,37 +155,36 @@ export function Layout() {
   )
 }
 
+const FOOTER_LINK = 'underline decoration-muted/50 hover:text-ink hover:decoration-current'
+
 // FishBase's licence asks for its data to be credited and linked where it is shown
 export function Footer() {
   return (
-    <footer className="mt-12">
-      <div className="mx-auto max-w-7xl px-4 py-8 text-xs leading-relaxed text-muted sm:px-6">
-        <p>
+    <footer className="mx-auto mt-16 w-full max-w-7xl px-4 sm:px-6">
+      <div className="flex flex-col gap-x-16 gap-y-5 border-t border-line py-8 text-xs leading-relaxed text-muted md:flex-row md:justify-between">
+        <p className="max-w-2xl">
           Fish data from{' '}
-          <a href="https://www.fishbase.se" target="_blank" rel="noreferrer" className="underline hover:text-ink">
+          <a href="https://www.fishbase.se" target="_blank" rel="noreferrer" className={FOOTER_LINK}>
             FishBase
           </a>{' '}
           (Froese &amp; Pauly, 2025, CC BY-NC 4.0) and{' '}
-          <a href="https://en.aqua-fish.net/" target="_blank" rel="noreferrer" className="underline hover:text-ink">
+          <a href="https://en.aqua-fish.net/" target="_blank" rel="noreferrer" className={FOOTER_LINK}>
             aqua-fish.net
           </a>
           . Plants, shrimp and snails are our own list, made from fishkeeping guides. Photos from FishBase, Wikimedia Commons and
-          iNaturalist, each credited to its photographer with its licence.
+          iNaturalist, each credited to its photographer with its licence. A non-commercial project.
         </p>
-        <p className="mt-2">
-          A non-commercial project.{' '}
-          <Link to="/guide" className="underline hover:text-ink">
+        <nav aria-label="More" className="flex shrink-0 gap-6">
+          <Link to="/guide" className="hover:text-ink">
             New tank guide
-          </Link>{' '}
-          ·{' '}
-          <Link to="/privacy" className="underline hover:text-ink">
+          </Link>
+          <Link to="/privacy" className="hover:text-ink">
             Privacy
-          </Link>{' '}
-          ·{' '}
-          <Link to="/terms" className="underline hover:text-ink">
+          </Link>
+          <Link to="/terms" className="hover:text-ink">
             Terms
           </Link>
-        </p>
+        </nav>
       </div>
     </footer>
   )

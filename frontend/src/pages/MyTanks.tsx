@@ -4,6 +4,8 @@ import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { Fishtank } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { CloseIcon, PlusIcon } from '../components/Icons'
+import { SandBed } from '../components/Aquarium'
 import { FishArt } from '../components/FishArt'
 import { useToast } from '../components/Toasts'
 import { WaterChangeBadge } from '../components/WaterChangeSchedule'
@@ -23,13 +25,14 @@ function TankCard({ tank, onRemove }: { tank: Fishtank; onRemove: (tank: Fishtan
     <div className="group relative flex min-w-0 flex-col">
       <Link to={`/tanks/${tank.key}`} className="flex flex-1 flex-col">
         <div
-          className="mb-3 flex h-40 items-center justify-center gap-1 overflow-hidden rounded-xl px-3"
+          className="photo mb-3.5 flex h-40 items-center justify-center gap-1 overflow-hidden rounded-xl px-3"
           style={{ background: 'linear-gradient(180deg, var(--color-water-top), var(--color-water-bottom))' }}
         >
           {tank.fish.slice(0, 5).map((entry) => {
             const fish = byId.get(entry.id)
             return fish ? <FishArt key={entry.id} fish={fish} className="w-12 shrink-0" /> : null
           })}
+          <SandBed className="h-[14%]" />
           {tank.fish.length === 0 && <span className="text-sm text-ink/60">Empty</span>}
         </div>
         <div className="flex items-start justify-between gap-2">
@@ -45,17 +48,17 @@ function TankCard({ tank, onRemove }: { tank: Fishtank; onRemove: (tank: Fishtan
             : `${total} fish · ${tank.fish.map((entry) => (byId.get(entry.id) ? displayName(byId.get(entry.id)!) : entry.scientific_name)).join(', ')}`}
         </p>
         <p className="mt-1 text-xs text-muted">
-          {tank.size.length} × {tank.size.width} × {tank.size.height} cm · changed {timeAgo(tank.updated_at)}
-          {tank.expires_at && ` · expires in ${timeLeft(tank.expires_at)}`}
+          {tank.size.length} × {tank.size.width} × {tank.size.height} cm ·{' '}
+          {tank.expires_at ? `expires in ${timeLeft(tank.expires_at)}` : `changed ${timeAgo(tank.updated_at)}`}
         </p>
       </Link>
       <button
         type="button"
         onClick={() => onRemove(tank)}
         aria-label={`Remove ${tankTitle(tank)}`}
-        className="absolute top-3 right-3 size-8 rounded-full bg-surface/80 text-lg leading-none text-muted opacity-0 transition group-hover:opacity-100 hover:text-danger focus:opacity-100"
+        className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-lg bg-surface/80 text-muted opacity-0 transition group-hover:opacity-100 hover:text-danger focus:opacity-100"
       >
-        ×
+        <CloseIcon className="size-3.5" />
       </button>
     </div>
   )
@@ -88,7 +91,7 @@ export function MyTanks() {
 
   const buildButton = (
     <Button onClick={build} busy={busy}>
-      + Build a tank
+      <PlusIcon /> Build a tank
     </Button>
   )
 
@@ -97,9 +100,10 @@ export function MyTanks() {
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl sm:text-5xl">My tanks</h1>
-          <p className="mt-2 text-muted">{user ? 'Your saved tanks, latest change first.' : 'Tanks you built on this device.'}</p>
+          <p className="mt-3 text-muted">{user ? 'Your saved tanks, latest change first.' : 'Tanks you built on this device.'}</p>
         </div>
-        {buildButton}
+        {/* an empty page has the button in its middle */}
+        {(saved.length > 0 || visitor.length > 0) && buildButton}
       </header>
 
       {error && <ErrorNotice message={error} onRetry={reload} />}
@@ -111,7 +115,7 @@ export function MyTanks() {
             <section>
               <div className="mb-4 flex flex-col gap-3 rounded-xl bg-surface-2 px-5 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <p>
-                  {visitor.length === 1 ? 'This tank is' : 'These tanks are'} not saved and expire a day after the last change.
+                  {visitor.length === 1 ? 'This tank is not saved and expires' : 'These tanks are not saved and expire'} a day after the last change.
                 </p>
                 {!user && (
                   <Button size="sm" onClick={() => openDialog('register', 'Create an account to keep your tanks.')}>

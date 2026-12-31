@@ -5,6 +5,7 @@ import type { Guide } from '../api/types'
 import { toLocalInput } from '../lib/diary'
 import { GUIDE_STEPS, dayOf } from '../lib/newTank'
 import { timeAgo } from '../lib/time'
+import { PlusIcon } from './Icons'
 import { Button, Modal, TextField } from './ui'
 
 // Where the tank is in the new tank guide, and what to do next
@@ -55,7 +56,7 @@ export function GuidePanel({ guide, litres, busy, onAdd, onStop }: { guide: Guid
           </Button>
         ) : (
           <>
-            <Button onClick={onAdd}>+ Add a water test</Button>
+            <Button onClick={onAdd}><PlusIcon /> Add a water test</Button>
             <Button variant="ghost" busy={busy} onClick={onStop}>
               Stop the guide
             </Button>

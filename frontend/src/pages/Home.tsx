@@ -56,7 +56,7 @@ export function Home() {
         <Aquarium entries={showcase} className="mt-14 h-72 sm:h-[26rem]" decorative />
         <p className="mt-8 text-sm text-muted">
           No account needed. Is it your first tank?{' '}
-          <Link to="/guide" className="text-brand hover:underline">
+          <Link to="/guide" className="whitespace-nowrap text-brand hover:underline">
             Read how to start
           </Link>
         </p>

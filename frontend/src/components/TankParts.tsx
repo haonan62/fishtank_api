@@ -9,6 +9,7 @@ import { CountStepper } from './CountStepper'
 import { FishArt } from './FishArt'
 import { TemperamentBadge } from './FishBadges'
 import { EMPTY_FILTER, FishFilters, filterFish, type FishFilter } from './FishFilters'
+import { CloseIcon, PencilIcon, PlusIcon } from './Icons'
 import { Badge, Button, Modal, RangeBar, Spinner, TextField, inputClasses } from './ui'
 
 const PICKER_PAGE = 60
@@ -72,9 +73,9 @@ function PickerRow({
         disabled={blocked || busy}
         title={blocked ? reason : `Add one ${displayName(fish)}`}
         aria-label={`Add one ${displayName(fish)}`}
-        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg leading-none text-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent"
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-brand transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent"
       >
-        +
+        <PlusIcon />
       </button>
     </li>
   )
@@ -196,9 +197,9 @@ function ResidentRow({
         disabled={busy}
         aria-label={`Take every ${displayName(resident.fish)} out`}
         title="Take them all out"
-        className="size-8 shrink-0 rounded-full text-lg leading-none text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-50"
       >
-        ×
+        <CloseIcon className="size-3.5" />
       </button>
     </li>
   )
@@ -305,9 +306,9 @@ function CompanionRow({ fish, busy, onAdd, onOpen }: { fish: Fish; busy: boolean
         disabled={busy}
         title={`Add one ${displayName(fish)}`}
         aria-label={`Add one ${displayName(fish)}`}
-        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg leading-none text-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent"
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-brand transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent"
       >
-        +
+        <PlusIcon />
       </button>
     </li>
   )
@@ -438,8 +439,8 @@ export function TankName({ tank, onRename }: { tank: Fishtank; onRename: (name: 
       className="group flex min-w-0 items-center gap-2 rounded-lg text-left"
     >
       <h1 className={`truncate pb-1 font-display text-4xl leading-tight ${tank.name ? '' : 'text-muted'}`}>{tankTitle(tank)}</h1>
-      <span aria-hidden className="text-muted opacity-0 transition group-hover:opacity-100">
-        ✎
+      <span className="text-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+        <PencilIcon className="size-5" />
       </span>
     </button>
   )

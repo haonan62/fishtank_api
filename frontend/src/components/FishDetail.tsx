@@ -5,6 +5,7 @@ import { IN_SPECIES_TEXT, crossSpeciesSummary, displayName, isSoloOnly, tankLeve
 import { AddToTank } from './AddToTank'
 import { FishImage } from './FishArt'
 import { TemperamentBadge } from './FishBadges'
+import { OutsideIcon } from './Icons'
 import { SidePanel } from './SidePanel'
 import { SuggestTemperament } from './SuggestTemperament'
 import { Badge, RangeBar } from './ui'
@@ -47,7 +48,7 @@ export function FishDetail({ fish, actions = true }: { fish: Fish; actions?: boo
       <div>
         {picture ? (
           <figure>
-            <div className="overflow-hidden rounded-2xl bg-surface-2">
+            <div className="photo rounded-2xl">
               <img src={picture.url} alt={`${displayName(fish)}, ${picture.credit}`} className="aspect-[4/3] w-full object-cover" />
             </div>
             <figcaption className="mt-2 text-xs text-muted">
@@ -87,7 +88,7 @@ export function FishDetail({ fish, actions = true }: { fish: Fish; actions?: boo
           <Badge>{fish.family_name}</Badge>
         </div>
         <h2 className="font-display text-3xl leading-tight">{displayName(fish)}</h2>
-        {fish.common_name && <p className="text-muted italic">{fish.scientific_name}</p>}
+        {fish.common_name && <p className="scientific text-lg text-muted">{fish.scientific_name}</p>}
       </header>
 
       {isSoloOnly(fish) && (
@@ -121,7 +122,7 @@ export function FishDetail({ fish, actions = true }: { fish: Fish; actions?: boo
         <Row label="Data from">
           {fish.fishbase_url ? (
             <a href={fish.fishbase_url} target="_blank" rel="noreferrer" className="text-brand hover:underline">
-              {fish.data_source} ↗
+              {fish.data_source} <OutsideIcon />
             </a>
           ) : (
             fish.data_source
