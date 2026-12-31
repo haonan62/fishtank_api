@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import type { Fish } from '../api/types'
+import { BackIcon } from '../components/Icons'
 import { FishDetail } from '../components/FishDetail'
 import { EmptyState, LoadingBlock, buttonClasses } from '../components/ui'
 import { useCatalogue } from '../lib/catalogue'
@@ -22,8 +23,8 @@ export function FishPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
-      <Link to="/fish" className="mb-6 inline-block text-sm text-brand hover:underline">
-        ← All fish
+      <Link to="/fish" className="mb-6 inline-flex items-center gap-1.5 text-sm text-brand hover:underline">
+        <BackIcon /> All fish
       </Link>
       {fish === undefined ? (
         <LoadingBlock />

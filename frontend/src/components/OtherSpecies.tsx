@@ -5,6 +5,7 @@ import type { Fishtank, OtherSpecies, SpeciesKind, SpeciesWarning, TankSpecies }
 import { KIND_INFO, SPECIES_KINDS, countKinds, matchesSpecies } from '../lib/otherSpecies'
 import { CountStepper } from './CountStepper'
 import { Row, SCALES, WaterRow } from './FishDetail'
+import { CloseIcon, OutsideIcon, PlusIcon } from './Icons'
 import { SidePanel } from './SidePanel'
 import { Badge, Button, Modal, chipClasses, inputClasses } from './ui'
 
@@ -27,15 +28,16 @@ export function DifficultyBadge({ species }: { species: OtherSpecies }) {
 export function SpeciesCard({ species, onOpen }: { species: OtherSpecies; onOpen: (species: OtherSpecies) => void }) {
   return (
     <button type="button" onClick={() => onOpen(species)} className="group flex min-w-0 flex-col text-left">
-      <span className="block aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-2">
+      <span className="photo block aspect-[4/3] w-full rounded-xl">
         <img src={species.picture.url} alt={`${species.common_name}, ${species.picture.credit}`} loading="lazy" className="size-full object-cover" />
       </span>
-      <span className="mt-3 w-full truncate font-medium group-hover:text-brand">{species.common_name}</span>
-      <span className="text-sm text-muted">
+      <span className="mt-3.5 w-full truncate font-medium transition-colors group-hover:text-brand">{species.common_name}</span>
+      <span className="scientific w-full truncate leading-6 text-[0.95rem] text-muted">{species.scientific_name}</span>
+      <span className="mt-1 text-sm text-muted tabular-nums">
         {capitalised(species.difficulty)} · {species.minimum_temperature}–{species.maximum_temperature} °C · pH {species.minimum_ph}–{species.maximum_ph}
         {species.light && ` · ${species.light} light`}
       </span>
-      <span className="mt-1 w-full truncate text-xs text-muted">Photo: {species.picture.credit}</span>
+      <span className="mt-1 w-full truncate text-[0.6875rem] text-muted">Photo: {species.picture.credit}</span>
     </button>
   )
 }
@@ -48,7 +50,7 @@ export function SpeciesPanel({ species, warnings = [], onClose }: { species: Oth
     <SidePanel label={species.common_name} onClose={onClose}>
       <article className="space-y-6">
         <figure>
-          <div className="overflow-hidden rounded-2xl bg-surface-2">
+          <div className="photo rounded-2xl">
             <img src={picture.url} alt={`${species.common_name}, ${picture.credit}`} className="aspect-[4/3] w-full object-cover" />
           </div>
           <figcaption className="mt-2 text-xs text-muted">
@@ -64,7 +66,7 @@ export function SpeciesPanel({ species, warnings = [], onClose }: { species: Oth
             <Badge>{species.family_name}</Badge>
           </div>
           <h2 className="font-display text-3xl leading-tight">{species.common_name}</h2>
-          <p className="text-muted italic">{species.scientific_name}</p>
+          <p className="scientific text-lg text-muted">{species.scientific_name}</p>
         </header>
         {warnings.length > 0 && <WarningList warnings={warnings} />}
         {species.note && <p className="text-sm">{species.note}</p>}
@@ -83,7 +85,7 @@ export function SpeciesPanel({ species, warnings = [], onClose }: { species: Oth
           {species.position && <Row label="Place">{POSITIONS[species.position]}</Row>}
           <Row label="Compare with">
             <a href={species.reference_url} target="_blank" rel="noreferrer" className="text-brand hover:underline">
-              {new URL(species.reference_url).hostname.replace(/^www\./, '')} ↗
+              {new URL(species.reference_url).hostname.replace(/^www\./, '')} <OutsideIcon />
             </a>
           </Row>
         </dl>
@@ -105,7 +107,7 @@ function WarningList({ warnings }: { warnings: SpeciesWarning[] }) {
 
 function Thumbnail({ species }: { species: OtherSpecies | undefined }) {
   return (
-    <span className="block h-10 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+    <span className="photo block h-10 w-14 shrink-0 rounded-lg">
       {species && <img src={species.picture.url} alt="" title={species.picture.credit} loading="lazy" className="size-full object-cover" />}
     </span>
   )
@@ -202,9 +204,9 @@ function SpeciesPicker({
                 onClick={() => onCount(entry.key, count + 1)}
                 disabled={busy}
                 aria-label={`Add one ${entry.common_name}`}
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg leading-none text-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted"
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg text-brand transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted"
               >
-                +
+                <PlusIcon />
               </button>
             </li>
           )
@@ -246,7 +248,7 @@ export function OtherSpeciesList({
         </h2>
         {tank && onCount ? (
           <Button variant="secondary" size="sm" onClick={() => setPicking(true)}>
-            + Add
+            <PlusIcon /> Add
           </Button>
         ) : (
           <span className="text-sm text-muted">{countKinds(entries)}</span>
@@ -278,9 +280,9 @@ export function OtherSpeciesList({
                     disabled={busy}
                     aria-label={`Take every ${entry.common_name} out`}
                     title="Take them all out"
-                    className="size-8 shrink-0 rounded-full text-lg leading-none text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                   >
-                    ×
+                    <CloseIcon className="size-3.5" />
                   </button>
                 </>
               ) : (

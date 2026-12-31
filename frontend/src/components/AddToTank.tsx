@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext'
 import { alarmTitle, displayName } from '../lib/fish'
 import { tankTitle, useMyTanks } from '../lib/useMyTanks'
 import { lastTankKey, rememberVisitorTank, setLastTankKey } from '../lib/visitorTanks'
+import { PlusIcon } from './Icons'
 import { useToast } from './Toasts'
 import { Button, LoadingBlock, Modal } from './ui'
 
@@ -16,7 +17,7 @@ export function AddToTank({ fish, full = false }: { fish: Fish; full?: boolean }
   return (
     <>
       <Button onClick={() => setChoosing(true)} className={full ? 'w-full' : ''} disabled={fish.retired}>
-        + Add to tank
+        <PlusIcon /> Add to tank
       </Button>
       {choosing && <TankChooser fish={fish} onClose={() => setChoosing(false)} />}
     </>

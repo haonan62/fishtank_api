@@ -19,6 +19,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { Compatibility, Fish, Fishtank, Suggestions, TankChanges } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { PlusIcon } from '../components/Icons'
 import { Aquarium } from '../components/Aquarium'
 import { ShareDialog, skippedDetail } from '../components/ShareTank'
 import { EquipmentPanel } from '../components/EquipmentPanel'
@@ -441,7 +442,7 @@ export function TankWorkspace() {
               />
             </TankDropZone>
             <Button className="w-full lg:hidden" onClick={() => setPickerOpen(true)}>
-              + Add fish
+              <PlusIcon /> Add fish
             </Button>
             <ResidentList residents={residents} busy={busy} onCount={setCount} onOpen={setOpenFish} />
             <OtherSpeciesList entries={tank.species} species={allSpecies} tank={tank} busy={busy} onCount={setSpeciesCount} />
@@ -474,7 +475,7 @@ export function TankWorkspace() {
       </div>
 
       {pickerOpen && !wide && (
-        <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/30" onMouseDown={(event) => event.target === event.currentTarget && setPickerOpen(false)}>
+        <div className="animate-fade-in fixed inset-0 z-30 flex flex-col justify-end bg-black/30" onMouseDown={(event) => event.target === event.currentTarget && setPickerOpen(false)}>
           <div className="animate-rise-in flex h-[80dvh] flex-col rounded-t-2xl bg-surface p-4 shadow-[var(--shadow-pop)]">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-display text-lg">Add fish</h2>

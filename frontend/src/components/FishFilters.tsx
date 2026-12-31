@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 
 import type { Fish } from '../api/types'
 import { matchesSearch, tankLevel, temperamentGroup, type TankLevel, type TemperamentGroup } from '../lib/fish'
+import { SearchIcon } from './Icons'
 import { filterClasses } from './ui'
 
 export interface FishFilter {
@@ -72,10 +73,7 @@ export function SearchBox({
 }) {
   return (
     <div className={`relative ${className}`}>
-      <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-        <circle cx="10.5" cy="10.5" r="6.5" />
-        <path d="M15.5 15.5 L21 21" />
-      </svg>
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
       <input
         type="search"
         value={value}
@@ -107,7 +105,7 @@ export function FishFilters({
 
   return (
     <div className={compact ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center'}>
-      <SearchBox value={filter.search} onChange={(value) => set('search', value)} className={compact ? 'col-span-2' : 'col-span-2 sm:w-72'} />
+      <SearchBox value={filter.search} onChange={(value) => set('search', value)} className={compact ? 'col-span-2' : 'col-span-2 sm:min-w-56 sm:flex-1'} />
       <select
         aria-label="Temperament"
         value={filter.temperament}
@@ -129,7 +127,7 @@ export function FishFilters({
           ))}
         </select>
       )}
-      <select aria-label="Family" value={filter.family} onChange={(event) => set('family', event.target.value)} className={`${field} ${compact ? '' : 'sm:max-w-40'}`}>
+      <select aria-label="Family" value={filter.family} onChange={(event) => set('family', event.target.value)} className={`${field} ${compact ? '' : 'max-sm:col-span-2 sm:max-w-40'}`}>
         <option value="">{compact ? 'Family' : 'Any family'}</option>
         {families.map((family) => (
           <option key={family} value={family}>
@@ -162,17 +160,6 @@ export function FishFilters({
         title="Only fish that are happy at this pH"
         className={`${field} ${compact ? '' : 'sm:min-w-24 sm:max-w-24'}`}
       />
-      {!compact && (
-        <label className="flex items-center gap-2 px-2 text-sm text-muted">
-          <input
-            type="checkbox"
-            checked={filter.photoOnly}
-            onChange={(event) => set('photoOnly', event.target.checked)}
-            className="size-4 accent-[var(--color-brand)]"
-          />
-          With a photo
-        </label>
-      )}
       {isFiltering(filter) && (
         <button type="button" onClick={() => onChange(EMPTY_FILTER)} className={`px-1 text-left text-sm text-brand hover:underline ${compact ? 'col-span-2' : ''}`}>
           Clear filters

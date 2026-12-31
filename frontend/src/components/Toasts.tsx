@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 
+import { CloseIcon } from './Icons'
+
 type Tone = 'info' | 'success' | 'danger'
 
 interface Toast {
@@ -73,10 +75,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => dismiss(toast.id)}
-              className="-m-1 h-7 w-7 shrink-0 rounded-md text-muted hover:bg-surface-2 hover:text-ink"
+              className="-m-1 flex size-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-ink"
               aria-label="Dismiss"
             >
-              ×
+              <CloseIcon className="size-3.5" />
             </button>
           </div>
         ))}

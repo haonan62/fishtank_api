@@ -28,14 +28,18 @@ export function FishCard({ fish, onOpen }: { fish: Fish; onOpen: (fish: Fish) =>
   return (
     <button type="button" onClick={() => onOpen(fish)} className="group flex min-w-0 flex-col text-left">
       <FishImage fish={fish} className="aspect-[4/3] w-full rounded-xl" />
-      <span className="mt-3 flex w-full items-center justify-between gap-2">
-        <span className="truncate font-medium group-hover:text-brand">{displayName(fish)}</span>
+      <span className="mt-3.5 flex w-full items-center justify-between gap-2">
+        <span className="truncate font-medium transition-colors group-hover:text-brand">{displayName(fish)}</span>
         <TemperamentBadge fish={fish} quiet />
       </span>
-      <span className="text-sm text-muted">
+      {/* a fish without a common name shows its scientific one above */}
+      <span className={`w-full truncate leading-6 text-muted ${fish.common_name ? 'scientific text-[0.95rem]' : 'text-sm'}`}>
+        {fish.common_name ? fish.scientific_name : fish.family_name}
+      </span>
+      <span className="mt-1 text-sm text-muted tabular-nums">
         {range(fish.minimum_temperature, fish.maximum_temperature)} °C · pH {range(fish.minimum_ph, fish.maximum_ph)}
       </span>
-      {fish.pictures[0] && <span className="mt-1 w-full truncate text-xs text-muted">Photo: {fish.pictures[0].credit}</span>}
+      {fish.pictures[0] && <span className="mt-1 w-full truncate text-[0.6875rem] text-muted">Photo: {fish.pictures[0].credit}</span>}
     </button>
   )
 }
@@ -79,17 +83,28 @@ export function Catalogue() {
           ) : (
             <>
               <div className="mb-4 flex items-center justify-between gap-4">
-                <p className="text-sm text-muted" aria-live="polite">
+                <p className="text-sm whitespace-nowrap text-muted" aria-live="polite">
                   {results.length.toLocaleString()} fish
                 </p>
-                <label className="flex items-center gap-2 text-sm whitespace-nowrap text-muted">
-                  Sort by
-                  <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} className={filterClasses}>
-                    <option value="name">Name</option>
-                    <option value="family">Family</option>
-                    <option value="temperature">Temperature</option>
-                  </select>
-                </label>
+                <div className="flex items-center gap-4 sm:gap-6">
+                  <label className="flex items-center gap-2 text-sm whitespace-nowrap text-muted">
+                    <input
+                      type="checkbox"
+                      checked={filter.photoOnly}
+                      onChange={(event) => changeFilter({ ...filter, photoOnly: event.target.checked })}
+                      className="size-4 accent-[var(--color-brand)]"
+                    />
+                    With a photo
+                  </label>
+                  <label className="flex items-center gap-2 text-sm whitespace-nowrap text-muted">
+                    <span className="max-sm:sr-only">Sort by</span>
+                    <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} className={filterClasses}>
+                      <option value="name">Name</option>
+                      <option value="family">Family</option>
+                      <option value="temperature">Temperature</option>
+                    </select>
+                  </label>
+                </div>
               </div>
               {results.length === 0 ? (
                 <EmptyState title="No fish match" action={<Button variant="secondary" onClick={() => changeFilter(EMPTY_FILTER)}>Clear filters</Button>}>

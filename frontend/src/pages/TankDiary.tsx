@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { Diary, DiaryEntry, DiaryInput, Fishtank, Measure } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { BackIcon, PlusIcon } from '../components/Icons'
 import { GuidePanel, StartGuideDialog } from '../components/GuidePanel'
 import { useToast } from '../components/Toasts'
 import { Button, ConfirmDialog, EmptyState, ErrorNotice, LoadingBlock, Modal, TextField, buttonClasses } from '../components/ui'
@@ -272,8 +273,8 @@ export function TankDiary() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      <Link to={`/tanks/${tank.key}`} className="text-sm text-brand hover:underline">
-        ← Back to the tank
+      <Link to={`/tanks/${tank.key}`} className="inline-flex items-center gap-1.5 text-sm text-brand hover:underline">
+        <BackIcon /> Back to the tank
       </Link>
       <header className="mt-2 mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
@@ -292,7 +293,7 @@ export function TankDiary() {
             </p>
           )}
         </div>
-        {diary && entries.length > 0 && <Button onClick={() => setEditing('new')}>+ Add entry</Button>}
+        {diary && entries.length > 0 && <Button onClick={() => setEditing('new')}><PlusIcon /> Add entry</Button>}
       </header>
 
       {diary?.guide && (
@@ -321,7 +322,7 @@ export function TankDiary() {
           A tank that is not saved is removed a day after its last change, and its diary would go with it.
         </EmptyState>
       ) : entries.length === 0 ? diary.guide ? null : (
-        <EmptyState title="Nothing written down yet" action={<Button onClick={() => setEditing('new')}>+ Add entry</Button>}>
+        <EmptyState title="Nothing written down yet" action={<Button onClick={() => setEditing('new')}><PlusIcon /> Add entry</Button>}>
           Write down water tests, water changes and anything you notice. You see how the water changes over time, and get a
           warning when it does not suit your fish.
         </EmptyState>

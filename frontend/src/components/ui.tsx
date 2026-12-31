@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { CloseIcon } from './Icons'
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type ButtonSize = 'sm' | 'md'
@@ -151,7 +152,7 @@ export function Modal({
   if (!open) return null
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-black/30 p-4 sm:items-center"
+      className="animate-fade-in fixed inset-0 z-40 flex items-end justify-center bg-black/30 p-4 sm:items-center"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div
@@ -169,10 +170,10 @@ export function Modal({
             type="button"
             data-close
             onClick={onClose}
-            className="-m-1 size-8 rounded-md text-xl leading-none text-muted hover:bg-surface-2 hover:text-ink"
+            className="-m-1 flex size-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"
             aria-label="Close"
           >
-            ×
+            <CloseIcon />
           </button>
         </div>
         {children}

@@ -20,7 +20,9 @@
   --color-warn-soft: #fbf1d9;
   --color-water-top: #d9eff1;
   --color-water-bottom: #8cc4ce;
-  --color-sand: #e9dcc0;
+  --color-sand: #ece1ca;
+  --color-sand-deep: #d9c9a6;
+  --color-plant: #4f8f7c;
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Fraunces Variable', ui-serif, Georgia, 'Times New Roman', serif;
@@ -48,7 +50,9 @@
     --color-warn-soft: #362a10;
     --color-water-top: #1b5866;
     --color-water-bottom: #0b2b35;
-    --color-sand: #4a4130;
+    --color-sand: #4a4232;
+    --color-sand-deep: #373226;
+    --color-plant: #3f7f70;
   }
 }
 
@@ -63,10 +67,69 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: color-mix(in oklab, var(--color-brand) 22%, transparent);
+}
+
+p { text-wrap: pretty; }
+
+a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+
+@layer base {
+  .overflow-y-auto {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-muted) 35%, transparent) transparent;
+  }
+
+  /* the browser's own arrow sits hard against the edge, this one keeps the same space as the text */
+  select {
+    appearance: none;
+    padding-right: 2rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237a9097' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+    background-position: right 0.6rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+    text-overflow: ellipsis;
+  }
+}
+
 /* the serif is for titles only, light so large ones stay calm */
 .font-display {
   font-weight: 380;
   letter-spacing: -0.01em;
+}
+
+/* scientific names are set in italics */
+.scientific {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* a picture with a hairline inside its edge, so pale ones do not run into the page */
+.photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+.photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 9%, transparent);
+  pointer-events: none;
+}
+.photo img { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.group:hover .photo img { transform: scale(1.025); }
+
+.light-rays {
+  background: linear-gradient(103deg, transparent 12%, white 19%, transparent 27%, transparent 38%, white 43%, transparent 54%, transparent 66%, white 74%, transparent 81%);
+  opacity: 0.16;
+  mask-image: linear-gradient(180deg, black, transparent 78%);
+}
+@media (prefers-color-scheme: dark) {
+  .light-rays { opacity: 0.05; }
 }
 
 :focus-visible {
@@ -102,6 +165,20 @@ body {
   80% { transform: translateX(5px); }
 }
 
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.8deg); }
+}
+
+@keyframes slide-in {
+  from { transform: translateX(32px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
 @keyframes rise-in {
   from { transform: translateY(8px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
@@ -111,8 +188,13 @@ body {
 .animate-bob { animation: bob 3.2s ease-in-out infinite; }
 .animate-bubble { animation: bubble var(--bubble-duration, 7s) linear var(--bubble-delay, 0s) infinite; }
 .animate-shake { animation: shake 0.45s ease-in-out; }
-.animate-rise-in { animation: rise-in 0.25s ease-out; }
+.animate-sway { animation: sway 7s ease-in-out var(--sway-delay, 0s) infinite; }
+.animate-rise-in { animation: rise-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.animate-slide-in { animation: slide-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.animate-fade-in { animation: fade-in 0.2s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-swim, .animate-bob, .animate-bubble, .animate-shake, .animate-rise-in { animation: none; }
+  .animate-swim, .animate-bob, .animate-bubble, .animate-shake, .animate-sway, .animate-rise-in, .animate-slide-in, .animate-fade-in { animation: none; }
+  .photo img { transition: none; }
+  .group:hover .photo img { transform: none; }
 }
