@@ -57,8 +57,8 @@ export function WhyNot({
   const alternatives = similarFish(fish, candidates)
 
   return (
-    <section className="mb-6 rounded-2xl bg-panel p-5" aria-labelledby="why-not-title">
-      <h2 id="why-not-title" className="font-display text-xl">
+    <section className="mb-6 border-t border-line pt-5" aria-labelledby="why-not-title">
+      <h2 id="why-not-title" className="font-display text-lg">
         {ownKind ? 'Why not another one?' : 'Why not in this tank?'}
       </h2>
       {failed ? (

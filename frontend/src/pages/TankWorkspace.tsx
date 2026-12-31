@@ -4,9 +4,12 @@ import {
   KeyboardSensor,
   PointerSensor,
   TouchSensor,
+  pointerWithin,
+  rectIntersection,
   useDroppable,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
@@ -49,6 +52,10 @@ import { useBuildTank } from './Home'
 const FEW_SUGGESTIONS = 12
 const MORE_SUGGESTIONS = 50
 
+// A fish drops where the pointer is: a row of the list is so wide that it would still overlap the tank most.
+// Dragging with the keyboard has no pointer
+const underPointer: CollisionDetection = (args) => (args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args))
+
 function TankDropZone({ children, alarm }: { children: ReactNode; alarm: number }) {
   const { setNodeRef, isOver } = useDroppable({ id: 'tank' })
   return (
@@ -58,8 +65,8 @@ function TankDropZone({ children, alarm }: { children: ReactNode; alarm: number 
         {children}
       </div>
       {isOver && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[1.75rem] border-4 border-dashed border-white/80 bg-white/10">
-          <span className="rounded-full bg-black/70 px-4 py-2 text-sm font-medium text-white">Drop to add</span>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl border-4 border-dashed border-white/80 bg-white/10">
+          <span className="rounded-full bg-ink/70 px-4 py-2 text-sm font-medium text-white">Drop to add</span>
         </div>
       )}
     </div>
@@ -361,16 +368,16 @@ export function TankWorkspace() {
   )
 
   return (
-    <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
-      <div className="mx-auto max-w-[96rem] px-4 pt-3 pb-8 sm:px-8 md:pt-8">
-        <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <div className="min-w-0 flex-1 basis-72">
+    <DndContext sensors={sensors} collisionDetection={underPointer} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
             <TankName tank={tank} onRename={(name) => update({ name })} />
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-              <button type="button" onClick={() => setEditingSize(true)} className="underline-offset-4 hover:text-ink hover:underline" title="Change the size">
+              <button type="button" onClick={() => setEditingSize(true)} className="hover:text-ink hover:underline" title="Change the size">
                 {tank.size.length} × {tank.size.width} × {tank.size.height} cm
               </button>
-              {tank.saved ? <span>Saved</span> : <Badge tone="warn">Not saved</Badge>}
+              <span>{tank.saved ? 'Saved' : 'Not saved'}</span>
               {tank.cycling_since && (
                 <Link to={`/tanks/${tank.key}/diary`}>
                   <Badge tone="brand">Getting ready for fish</Badge>
@@ -381,21 +388,21 @@ export function TankWorkspace() {
               </Link>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="-mx-2.5 flex flex-wrap">
             <Button variant="ghost" size="sm" className="max-sm:px-2.5" disabled={!lastChange || busy} onClick={undo} title={`${undoLabel} (Ctrl+Z)`} aria-label={undoLabel}>
               Undo
+            </Button>
+            <Link to={`/tanks/${tank.key}/diary`} className={`${buttonClasses('ghost', 'sm')} max-sm:px-2.5`}>
+              Diary
+            </Link>
+            <Button variant="ghost" size="sm" className="max-sm:px-2.5" onClick={() => setSharing(true)}>
+              {tank.share_token ? 'Shared' : 'Share'}
             </Button>
             <Button variant="ghost" size="sm" className="max-sm:px-2.5" busy={copying} onClick={copy}>
               Copy
             </Button>
             <Button variant="ghost" size="sm" className="max-sm:px-2.5" onClick={() => setConfirmingDelete(true)}>
               Remove
-            </Button>
-            <Link to={`/tanks/${tank.key}/diary`} className={buttonClasses('secondary', 'sm')}>
-              Diary
-            </Link>
-            <Button variant="secondary" size="sm" onClick={() => setSharing(true)}>
-              {tank.share_token ? 'Shared' : 'Share'}
             </Button>
           </div>
         </div>
@@ -404,11 +411,11 @@ export function TankWorkspace() {
           <VisitorBanner tank={tank} loggedIn={user !== null} onSave={save} onSignUp={() => openDialog('register', 'Create an account to keep this tank.')} />
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_290px]">
+        <div className="grid gap-8 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_300px]">
           {/* the picker is a column on wide screens and a sheet on phones */}
-          {wide && <aside className="sticky top-6 h-[calc(100dvh-3rem)] min-h-[32rem] lg:row-span-2 xl:row-span-1">{picker}</aside>}
+          {wide && <aside className="sticky top-20 h-[calc(100dvh-12rem)] min-h-[32rem] lg:row-span-2 xl:row-span-1">{picker}</aside>}
 
-          <div className="min-w-0 space-y-4">
+          <div className="min-w-0 space-y-8">
             <TankDropZone alarm={alarm}>
               <Aquarium
                 entries={residents}
@@ -417,7 +424,7 @@ export function TankWorkspace() {
                 overlay={
                   residents.length === 0 && (
                     <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
-                      <p className="max-w-xs rounded-2xl bg-surface px-5 py-4 text-sm">
+                      <p className="max-w-xs rounded-xl bg-surface px-5 py-4 text-sm text-ink">
                         {wide ? (
                           <>
                             Drag a fish here, or press <strong>+</strong> next to it.
@@ -441,7 +448,7 @@ export function TankWorkspace() {
           </div>
 
           {/* not sticky, the suggestions can make it taller than the screen */}
-          <aside className="space-y-4 lg:col-start-2 xl:col-start-3 xl:row-start-1 xl:self-start">
+          <aside className="space-y-8 xl:[&>*:first-child]:border-0 xl:[&>*:first-child]:pt-0 lg:col-start-2 xl:col-start-3 xl:row-start-1 xl:self-start">
             <StockingPanel
               tank={tank}
               byId={byId}
@@ -462,19 +469,15 @@ export function TankWorkspace() {
               onAddAll={(companions) => change('add', companions.map((fish) => fish.id))}
               onOpen={setOpenFish}
             />
-            <p className="px-1 text-xs leading-relaxed text-muted">
-              Fish that would not get along with everyone in the tank are greyed out in the list. Press one to see every
-              reason, and what would make room for it.
-            </p>
           </aside>
         </div>
       </div>
 
       {pickerOpen && !wide && (
-        <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/40" onMouseDown={(event) => event.target === event.currentTarget && setPickerOpen(false)}>
-          <div className="animate-rise-in flex h-[80dvh] flex-col rounded-t-3xl bg-surface p-4 shadow-[var(--shadow-pop)]">
+        <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/30" onMouseDown={(event) => event.target === event.currentTarget && setPickerOpen(false)}>
+          <div className="animate-rise-in flex h-[80dvh] flex-col rounded-t-2xl bg-surface p-4 shadow-[var(--shadow-pop)]">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-xl">Add fish</h2>
+              <h2 className="font-display text-lg">Add fish</h2>
               <Button variant="ghost" size="sm" onClick={() => setPickerOpen(false)}>
                 Done
               </Button>

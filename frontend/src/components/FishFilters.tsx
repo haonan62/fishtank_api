@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 import type { Fish } from '../api/types'
 import { matchesSearch, tankLevel, temperamentGroup, type TankLevel, type TemperamentGroup } from '../lib/fish'
-import { chipClasses, filterFieldClasses } from './ui'
+import { filterClasses } from './ui'
 
 export interface FishFilter {
   search: string
@@ -45,70 +45,34 @@ export function filterFish(fish: Fish[], filter: FishFilter) {
   )
 }
 
-const TEMPERAMENTS: { value: TemperamentGroup; label: string }[] = [
+const TEMPERAMENTS: { value: FishFilter['temperament']; label: string }[] = [
+  { value: 'all', label: 'Any temperament' },
   { value: 'peaceful', label: 'Peaceful' },
   { value: 'aggressive', label: 'Aggressive' },
   { value: 'solo', label: 'Solo only' },
 ]
 
-const LEVELS: { value: TankLevel; label: string }[] = [
+const LEVELS: { value: FishFilter['level']; label: string }[] = [
+  { value: 'all', label: 'Any level' },
   { value: 'top', label: 'Top' },
   { value: 'middle', label: 'Middle' },
   { value: 'bottom', label: 'Bottom' },
 ]
 
-// One of the options or none of them, pressing the chosen one again takes the filter off
-function Chips<T extends string>({
-  options,
-  value,
-  onChange,
-  label,
-}: {
-  options: { value: T; label: string }[]
-  value: T | 'all'
-  onChange: (value: T | 'all') => void
-  label: string
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          onClick={() => onChange(value === option.value ? 'all' : option.value)}
-          className={chipClasses(value === option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 export function SearchBox({
   value,
   onChange,
   placeholder = 'Search by name or family',
-  large = false,
   className = '',
 }: {
   value: string
   onChange: (value: string) => void
   placeholder?: string
-  large?: boolean
   className?: string
 }) {
   return (
     <div className={`relative ${className}`}>
-      <svg
-        viewBox="0 0 24 24"
-        className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted ${large ? 'left-5 size-5' : 'left-4 size-4'}`}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        aria-hidden
-      >
+      <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
         <circle cx="10.5" cy="10.5" r="6.5" />
         <path d="M15.5 15.5 L21 21" />
       </svg>
@@ -118,13 +82,13 @@ export function SearchBox({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className={`w-full rounded-full bg-panel text-ink placeholder:text-muted hover:bg-surface-2 ${large ? 'h-14 pr-5 pl-13' : 'h-11 pr-4 pl-10 text-sm'}`}
+        className={`${filterClasses} w-full pl-9`}
       />
     </div>
   )
 }
 
-// The filters in a row above the catalogue, or compact with a search box in the narrow list next to a tank
+// One row above the catalogue, or compact in the narrow list next to a tank
 export function FishFilters({
   fish,
   filter,
@@ -139,11 +103,40 @@ export function FishFilters({
   const families = useMemo(() => [...new Set(fish.map((entry) => entry.family_name))].sort(), [fish])
   const set = <K extends keyof FishFilter>(key: K, value: FishFilter[K]) => onChange({ ...filter, [key]: value })
 
-  const temperament = (
-    <Chips label="Temperament" options={TEMPERAMENTS} value={filter.temperament} onChange={(value) => set('temperament', value)} />
-  )
-  const water = (
-    <>
+  const field = `${filterClasses} w-full ${compact ? '' : 'sm:w-auto'}`
+
+  return (
+    <div className={compact ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center'}>
+      <SearchBox value={filter.search} onChange={(value) => set('search', value)} className={compact ? 'col-span-2' : 'col-span-2 sm:w-72'} />
+      <select
+        aria-label="Temperament"
+        value={filter.temperament}
+        onChange={(event) => set('temperament', event.target.value as FishFilter['temperament'])}
+        className={field}
+      >
+        {TEMPERAMENTS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {compact && option.value === 'all' ? 'Temperament' : option.label}
+          </option>
+        ))}
+      </select>
+      {!compact && (
+        <select aria-label="Level in the tank" value={filter.level} onChange={(event) => set('level', event.target.value as FishFilter['level'])} className={field}>
+          {LEVELS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      )}
+      <select aria-label="Family" value={filter.family} onChange={(event) => set('family', event.target.value)} className={`${field} ${compact ? '' : 'sm:max-w-40'}`}>
+        <option value="">{compact ? 'Family' : 'Any family'}</option>
+        {families.map((family) => (
+          <option key={family} value={family}>
+            {family}
+          </option>
+        ))}
+      </select>
       <input
         type="number"
         inputMode="decimal"
@@ -154,7 +147,7 @@ export function FishFilters({
         placeholder="Your °C"
         aria-label="Fits water of this temperature, in °C"
         title="Only fish that are happy at this temperature"
-        className={compact ? filterFieldClasses : `${filterFieldClasses} max-w-24`}
+        className={`${field} ${compact ? '' : 'sm:min-w-24 sm:max-w-24'}`}
       />
       <input
         type="number"
@@ -167,52 +160,24 @@ export function FishFilters({
         placeholder="Your pH"
         aria-label="Fits water of this pH"
         title="Only fish that are happy at this pH"
-        className={compact ? filterFieldClasses : `${filterFieldClasses} max-w-24`}
+        className={`${field} ${compact ? '' : 'sm:min-w-24 sm:max-w-24'}`}
       />
-    </>
-  )
-  const family = (
-    <select
-      aria-label="Family"
-      value={filter.family}
-      onChange={(event) => set('family', event.target.value)}
-      className={compact ? filterFieldClasses : `${filterFieldClasses} max-w-36 sm:max-w-44`}
-    >
-      <option value="">All {families.length} families</option>
-      {families.map((entry) => (
-        <option key={entry} value={entry}>
-          {entry}
-        </option>
-      ))}
-    </select>
-  )
-  const clear = isFiltering(filter) && (
-    <button type="button" onClick={() => onChange(EMPTY_FILTER)} className="h-9 px-1 text-sm font-medium text-brand hover:underline">
-      Clear filters
-    </button>
-  )
-
-  if (compact) {
-    return (
-      <div className="space-y-3">
-        <SearchBox value={filter.search} onChange={(value) => set('search', value)} />
-        {temperament}
-        {family}
-        <div className="grid grid-cols-2 gap-2">{water}</div>
-        {clear}
-      </div>
-    )
-  }
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {temperament}
-      <Chips label="Level in the tank" options={LEVELS} value={filter.level} onChange={(value) => set('level', value)} />
-      <button type="button" aria-pressed={filter.photoOnly} onClick={() => set('photoOnly', !filter.photoOnly)} className={chipClasses(filter.photoOnly)}>
-        With a photo
-      </button>
-      {family}
-      {water}
-      {clear}
+      {!compact && (
+        <label className="flex items-center gap-2 px-2 text-sm text-muted">
+          <input
+            type="checkbox"
+            checked={filter.photoOnly}
+            onChange={(event) => set('photoOnly', event.target.checked)}
+            className="size-4 accent-[var(--color-brand)]"
+          />
+          With a photo
+        </label>
+      )}
+      {isFiltering(filter) && (
+        <button type="button" onClick={() => onChange(EMPTY_FILTER)} className={`px-1 text-left text-sm text-brand hover:underline ${compact ? 'col-span-2' : ''}`}>
+          Clear filters
+        </button>
+      )}
     </div>
   )
 }

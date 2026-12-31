@@ -1,8 +1,7 @@
 import type { Fish } from '../api/types'
 import { displayName, familyHue, tankLevel, type TankLevel } from '../lib/fish'
-import { SPECIES_DRAWINGS } from './speciesDrawings'
 
-// Only 201 of the 1040 fish have a photo, every fish gets a drawn likeness: the body follows where it swims
+// Every fish gets a drawn likeness, for tanks and where it has no photo: the body follows where it swims
 // (slender at the top, round in the middle, flat at the bottom), the colour follows its family
 const BODIES: Record<TankLevel, string> = {
   top: 'M6 32 C18 22 38 20 56 26 C62 28 66 30 70 32 C66 34 62 36 56 38 C38 44 18 42 6 32 Z',
@@ -10,20 +9,12 @@ const BODIES: Record<TankLevel, string> = {
   bottom: 'M6 36 C12 24 34 20 54 26 C62 28 67 31 70 34 C67 37 62 40 54 41 C34 44 14 44 6 36 Z',
 }
 
-export function FishArt({ fish, className = '' }: { fish: Pick<Fish, 'family_name' | 'fishtank_position' | 'scientific_name'>; className?: string }) {
-  const own = SPECIES_DRAWINGS[fish.scientific_name]
-  if (own) {
-    return (
-      <svg viewBox="0 0 96 64" className={className} aria-hidden>
-        {own}
-      </svg>
-    )
-  }
+export function FishArt({ fish, className = '' }: { fish: Pick<Fish, 'family_name' | 'fishtank_position'>; className?: string }) {
   const hue = familyHue(fish.family_name)
   const level = tankLevel(fish)
-  const body = `hsl(${hue} 42% 60%)`
-  const shade = `hsl(${hue} 36% 42%)`
-  const light = `hsl(${hue} 50% 84%)`
+  const body = `hsl(${hue} 30% 60%)`
+  const shade = `hsl(${hue} 28% 43%)`
+  const light = `hsl(${hue} 36% 85%)`
   return (
     <svg viewBox="0 0 96 64" className={className} aria-hidden>
       {/* tail */}
@@ -37,16 +28,16 @@ export function FishArt({ fish, className = '' }: { fish: Pick<Fish, 'family_nam
       <path d="M40 18 C44 26 44 38 40 46" stroke={shade} strokeWidth="3" fill="none" opacity="0.35" />
       {level === 'bottom' && <path d="M8 38 C4 42 3 46 2 48 M10 40 C8 44 8 47 8 50" stroke={shade} strokeWidth="1.5" fill="none" />}
       <circle cx="18" cy="29" r="3.6" fill="white" />
-      <circle cx="17.2" cy="29" r="2" fill="#1a1c16" />
+      <circle cx="17.2" cy="29" r="2" fill="#12313a" />
     </svg>
   )
 }
 
-// The fish's first photo when it has one, the page around it shows its credit, its drawn likeness otherwise
+// The fish's first photo with its credit when it has one, its drawn likeness otherwise
 export function FishImage({ fish, className = '' }: { fish: Fish; className?: string }) {
   const picture = fish.pictures[0]
   return (
-    <div className={`relative overflow-hidden bg-surface-2 ${className}`}>
+    <div className={`overflow-hidden bg-surface-2 ${className}`}>
       {picture ? (
         <img
           src={picture.url}

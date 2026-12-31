@@ -9,12 +9,12 @@ export function SidePanel({ label, onClose, children }: { label: string; onClose
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-30 flex justify-end bg-black/40" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-30 flex justify-end bg-black/30" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="animate-rise-in h-full w-full max-w-lg overflow-y-auto bg-surface p-6 shadow-[var(--shadow-pop)]"
+        className="animate-rise-in h-full w-full max-w-lg overflow-y-auto bg-surface p-6 sm:p-8 shadow-[var(--shadow-pop)]"
       >
         <div className="mb-4 flex justify-end">
           <button

@@ -26,30 +26,16 @@ export function DifficultyBadge({ species }: { species: OtherSpecies }) {
 
 export function SpeciesCard({ species, onOpen }: { species: OtherSpecies; onOpen: (species: OtherSpecies) => void }) {
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(species)}
-      className="group flex flex-col overflow-hidden rounded-xl bg-panel text-left transition-colors hover:bg-surface-2"
-    >
-      <img
-        src={species.picture.url}
-        alt={`${species.common_name}, ${species.picture.credit}`}
-        loading="lazy"
-        className="h-60 w-full bg-surface-2 object-cover"
-      />
-      <span className="flex w-full flex-1 flex-col px-4 pt-3 pb-4">
-        <span className="flex items-start justify-between gap-3">
-          <span className="truncate text-lg">{species.common_name}</span>
-          <span className="mt-1">
-            <DifficultyBadge species={species} />
-          </span>
-        </span>
-        <span className="text-sm text-muted">
-          {species.minimum_temperature}–{species.maximum_temperature} °C, pH {species.minimum_ph}–{species.maximum_ph}
-          {species.light && `, ${species.light} light`}
-        </span>
-        <span className="mt-auto block w-full truncate pt-2 text-xs text-muted">Photo: {species.picture.credit}</span>
+    <button type="button" onClick={() => onOpen(species)} className="group flex min-w-0 flex-col text-left">
+      <span className="block aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-2">
+        <img src={species.picture.url} alt={`${species.common_name}, ${species.picture.credit}`} loading="lazy" className="size-full object-cover" />
       </span>
+      <span className="mt-3 w-full truncate font-medium group-hover:text-brand">{species.common_name}</span>
+      <span className="text-sm text-muted">
+        {capitalised(species.difficulty)} · {species.minimum_temperature}–{species.maximum_temperature} °C · pH {species.minimum_ph}–{species.maximum_ph}
+        {species.light && ` · ${species.light} light`}
+      </span>
+      <span className="mt-1 w-full truncate text-xs text-muted">Photo: {species.picture.credit}</span>
     </button>
   )
 }
@@ -77,7 +63,7 @@ export function SpeciesPanel({ species, warnings = [], onClose }: { species: Oth
             <DifficultyBadge species={species} />
             <Badge>{species.family_name}</Badge>
           </div>
-          <h2 className="font-display text-4xl leading-tight">{species.common_name}</h2>
+          <h2 className="font-display text-3xl leading-tight">{species.common_name}</h2>
           <p className="text-muted italic">{species.scientific_name}</p>
         </header>
         {warnings.length > 0 && <WarningList warnings={warnings} />}
@@ -216,7 +202,7 @@ function SpeciesPicker({
                 onClick={() => onCount(entry.key, count + 1)}
                 disabled={busy}
                 aria-label={`Add one ${entry.common_name}`}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg leading-none text-ink hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg leading-none text-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted"
               >
                 +
               </button>
@@ -253,9 +239,9 @@ export function OtherSpeciesList({
   const byKey = useMemo(() => new Map(species.map((entry) => [entry.key, entry])), [species])
 
   return (
-    <section className="rounded-2xl bg-panel p-5" aria-labelledby="other-species-title">
+    <section className="border-t border-line pt-5" aria-labelledby="other-species-title">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="other-species-title" className="font-display text-xl">
+        <h2 id="other-species-title" className="font-display text-lg">
           Plants, shrimp and snails
         </h2>
         {tank && onCount ? (

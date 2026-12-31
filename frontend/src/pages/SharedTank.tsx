@@ -106,11 +106,11 @@ export function SharedTank() {
 
   const total = tank.fish.reduce((sum, entry) => sum + entry.count, 0)
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-3 pb-8 sm:px-6 md:pt-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted">Shared {tank.owner ? `by ${tank.owner}` : 'tank'} · changed {timeAgo(tank.updated_at)}</p>
-          <h1 className="mt-1 font-display text-4xl sm:text-[2.8rem] sm:leading-tight">{tank.name ?? 'A shared tank'}</h1>
+          <h1 className="mt-1 font-display text-4xl sm:text-5xl">{tank.name ?? 'A shared tank'}</h1>
           <p className="mt-1 text-sm text-muted">
             {tank.size.length} × {tank.size.width} × {tank.size.height} cm · {tank.fish.length} species of fish · {total} fish
             {tank.species.length > 0 && ` · ${countKinds(tank.species)}`}
@@ -124,11 +124,11 @@ export function SharedTank() {
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <Aquarium entries={residents} others={others} className="h-[20rem] sm:h-[26rem]" />
-          <section className="rounded-2xl bg-panel p-5">
-            <h2 className="font-display text-xl">In this tank</h2>
+          <section className="border-t border-line pt-5">
+            <h2 className="font-display text-lg">In this tank</h2>
             {residents.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted">No fish yet.</p>
             ) : (
@@ -141,7 +141,7 @@ export function SharedTank() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{displayName(fish)}</span>
-                        <TemperamentBadge fish={fish} />
+                        <TemperamentBadge fish={fish} quiet />
                       </span>
                       <span className="text-sm text-muted tabular-nums">× {count}</span>
                     </button>
@@ -152,7 +152,7 @@ export function SharedTank() {
           </section>
           {tank.species.length > 0 && <OtherSpeciesList entries={tank.species} species={allSpecies} />}
         </div>
-        <aside className="space-y-6">
+        <aside className="space-y-8 lg:[&>*:first-child]:border-0 lg:[&>*:first-child]:pt-0">
           <StockingPanel tank={tank} byId={byId} />
           <WaterPanel residents={residents} others={animals} />
         </aside>

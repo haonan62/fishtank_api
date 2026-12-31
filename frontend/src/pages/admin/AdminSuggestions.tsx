@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { api } from '../../api/client'
 import type { TemperamentSuggestion } from '../../api/types'
 import { useToast } from '../../components/Toasts'
-import { Badge, Button, EmptyState, ErrorNotice, LoadingBlock, chipClasses } from '../../components/ui'
+import { Badge, Button, EmptyState, ErrorNotice, LoadingBlock } from '../../components/ui'
 import { displayName } from '../../lib/fish'
 import { timeAgo } from '../../lib/time'
 import { useAdminData } from './AdminLayout'
@@ -72,7 +72,7 @@ export function AdminSuggestions() {
   return (
     <div className="mx-auto max-w-4xl">
       <header className="mb-6">
-        <h1 className="font-display text-4xl">Suggestions</h1>
+        <h1 className="font-display text-3xl">Suggestions</h1>
         <p className="mt-1 text-sm text-muted">
           Users suggest the temperament and size of fish that have none yet. Approving one copies its values onto the fish, so it
           can share a tank.
@@ -86,7 +86,7 @@ export function AdminSuggestions() {
             role="tab"
             aria-selected={status === tab.value}
             onClick={() => setStatus(tab.value)}
-            className={chipClasses(status === tab.value)}
+            className={`h-8 rounded-full px-3 text-sm ${status === tab.value ? 'bg-brand text-on-brand' : 'border border-line bg-surface text-muted hover:text-ink'}`}
           >
             {tab.label}
           </button>
@@ -105,7 +105,7 @@ export function AdminSuggestions() {
           {suggestions.map((suggestion) => {
             const known = suggestion.fish.cross_species_temperament !== 'unknown' && suggestion.fish.in_species_temperament !== 'unknown'
             return (
-              <li key={suggestion.id} className="rounded-2xl bg-panel p-5">
+              <li key={suggestion.id} className="border-t border-line pt-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <Link to={`/admin/fish/${suggestion.fish.id}`} className="font-medium hover:text-brand-strong">

@@ -2,9 +2,10 @@ import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import type { OtherSpecies, SpeciesKind } from '../api/types'
-import { CatalogueHeader } from '../components/CatalogueTabs'
+import { CatalogueTabs } from '../components/CatalogueTabs'
+import { SearchBox } from '../components/FishFilters'
 import { SpeciesCard, SpeciesPanel } from '../components/OtherSpecies'
-import { EmptyState, ErrorNotice, LoadingBlock, chipClasses } from '../components/ui'
+import { EmptyState, ErrorNotice, LoadingBlock, filterClasses } from '../components/ui'
 import { KIND_INFO, matchesSpecies, useOtherSpecies } from '../lib/otherSpecies'
 import { usePageTitle } from '../lib/usePageTitle'
 
@@ -27,33 +28,27 @@ export function OtherCatalogue({ kind }: { kind: SpeciesKind }) {
     .sort((a, b) => a.common_name.localeCompare(b.common_name))
 
   return (
-    <div className="mx-auto max-w-[90rem] px-4 pt-3 pb-8 sm:px-8 md:pt-8">
-      <CatalogueHeader
-        title={info.title}
-        intro={`${info.intro} Add them to a tank to see how they do with its fish.`}
-        search={search}
-        onSearch={setSearch}
-        searchLabel={`Search ${info.many}`}
-      />
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+      <CatalogueTabs />
+      <header className="mb-6">
+        <h1 className="font-display text-4xl sm:text-5xl">{info.title}</h1>
+        <p className="mt-3 max-w-2xl text-muted">{info.intro} Add them to a tank to see how they do with its fish.</p>
+      </header>
       {error && <ErrorNotice message={error} onRetry={reload} />}
       {!error && species.length === 0 ? (
         <LoadingBlock label={`Loading the ${info.many}…`} />
       ) : (
         <>
-          <div className="mb-5 flex flex-wrap items-center gap-3">
-            <div role="group" aria-label="Difficulty" className="flex flex-wrap gap-2">
+          <div className="mb-8 flex flex-wrap items-center gap-3">
+            <SearchBox value={search} onChange={setSearch} placeholder={`Search ${info.many}`} className="w-full sm:w-72" />
+            <select value={difficulty} onChange={(event) => setDifficulty(event.target.value)} aria-label="Difficulty" className={filterClasses}>
+              <option value="">Any difficulty</option>
               {DIFFICULTIES.map((entry) => (
-                <button
-                  key={entry}
-                  type="button"
-                  aria-pressed={difficulty === entry}
-                  onClick={() => setDifficulty(difficulty === entry ? '' : entry)}
-                  className={chipClasses(difficulty === entry)}
-                >
+                <option key={entry} value={entry}>
                   {entry[0]!.toUpperCase() + entry.slice(1)}
-                </button>
+                </option>
               ))}
-            </div>
+            </select>
             <p className="text-sm text-muted" aria-live="polite">
               {shown.length} of {ofKind.length} {info.many}
             </p>
@@ -61,7 +56,7 @@ export function OtherCatalogue({ kind }: { kind: SpeciesKind }) {
           {shown.length === 0 && !error ? (
             <EmptyState title="Nothing matches">Try a shorter name or another difficulty.</EmptyState>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {shown.map((entry) => (
                 <SpeciesCard key={entry.key} species={entry} onOpen={() => setSearchParams({ species: entry.key })} />
               ))}
