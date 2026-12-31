@@ -19,12 +19,12 @@ export function EquipmentPanel({ equipment, onChange }: { equipment: Equipment; 
   const flow = (litres: number) => litres.toLocaleString()
 
   return (
-    <section className="rounded-2xl bg-panel p-5" aria-labelledby="equipment-title">
+    <section className="border-t border-line pt-5" aria-labelledby="equipment-title">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="equipment-title" className="font-display text-xl">
+        <h2 id="equipment-title" className="font-display text-lg">
           Filter and heater
         </h2>
-        <Button variant="ghost" size="sm" className="-mr-4" onClick={() => setEditing(true)}>
+        <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
           Change
         </Button>
       </div>

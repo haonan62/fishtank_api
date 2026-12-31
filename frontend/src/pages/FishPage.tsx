@@ -21,7 +21,7 @@ export function FishPage() {
   }, [id, lookup])
 
   return (
-    <div className="mx-auto max-w-2xl px-4 pt-3 pb-8 sm:px-6 md:pt-8">
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
       <Link to="/fish" className="mb-6 inline-block text-sm text-brand hover:underline">
         ← All fish
       </Link>

@@ -143,10 +143,10 @@ export function AdminActivity() {
   return (
     <div className="mx-auto max-w-4xl">
       <header className="mb-6">
-        <h1 className="font-display text-4xl">Activity</h1>
+        <h1 className="font-display text-3xl">Activity</h1>
         <p className="mt-1 text-sm text-muted">Every change admins made to fish and roles, with what changed, newest first.</p>
       </header>
-      <section className="rounded-2xl bg-panel px-5 py-2">
+      <section className="border-y border-line">
         <ActivityList />
       </section>
     </div>

@@ -8,8 +8,8 @@ const CONTACT = 'https://github.com/haonan62/fishtank_api/issues'
 function Page({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   usePageTitle(title)
   return (
-    <article className="mx-auto max-w-2xl px-4 pt-3 pb-10 sm:px-6 md:pt-10">
-      <h1 className="font-display text-4xl">{title}</h1>
+    <article className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+      <h1 className="font-display text-3xl">{title}</h1>
       <p className="mt-1 text-sm text-muted">Last updated {updated}</p>
       <div className="mt-6 space-y-3 leading-relaxed [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-xl [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
         {children}

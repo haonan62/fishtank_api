@@ -12,8 +12,8 @@ export function NewTankGuide() {
   const { user } = useAuth()
   const { build, busy } = useBuildTank()
   return (
-    <article className="mx-auto max-w-2xl px-4 pt-3 pb-10 sm:px-6 md:pt-10">
-      <h1 className="font-display text-4xl sm:text-[2.8rem] sm:leading-tight">Start a new tank</h1>
+    <article className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+      <h1 className="font-display text-4xl sm:text-5xl">Start a new tank</h1>
       <p className="mt-3 text-lg text-muted">Get the water ready before the fish arrive. It takes four to eight weeks, and it is what most often goes wrong in a first tank.</p>
 
       <h2 className="mt-10 font-display text-xl">Why wait?</h2>
@@ -34,8 +34,8 @@ export function NewTankGuide() {
       <h2 className="mt-8 font-display text-xl">Step by step</h2>
       <ol className="mt-4 space-y-4">
         {GUIDE_STEPS.map((step, index) => (
-          <li key={step.key} className="flex gap-4 rounded-2xl bg-panel p-5">
-            <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand-strong">
+          <li key={step.key} className="flex gap-4 border-t border-line pt-5">
+            <span aria-hidden className="w-6 shrink-0 font-display text-xl text-brand">
               {index + 1}
             </span>
             <div>
@@ -57,7 +57,7 @@ export function NewTankGuide() {
         </li>
       </ul>
 
-      <section className="mt-10 rounded-2xl bg-brand-soft p-6">
+      <section className="mt-10 border-t border-line pt-6">
         <h2 className="font-display text-xl">Let Fishtank follow along</h2>
         <p className="mt-2 text-sm leading-relaxed">
           Write your water tests in the diary of a saved tank and start the guide there. It works out which step you are at and tells you what to do

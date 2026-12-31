@@ -70,7 +70,7 @@ export function AdminFishList({ review = false }: { review?: boolean }) {
     <div className="mx-auto max-w-6xl">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl">{review ? 'Needs review' : 'Fish'}</h1>
+          <h1 className="font-display text-3xl">{review ? 'Needs review' : 'Fish'}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             {review
               ? 'These fish came from FishBase without a temperament, so they can only be kept alone. Add their temperament and size to let them share a tank.'
@@ -119,7 +119,7 @@ export function AdminFishList({ review = false }: { review?: boolean }) {
         </EmptyState>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl bg-panel">
+          <div className="overflow-x-auto border-y border-line">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="border-b border-line text-xs text-muted">
                 <tr>

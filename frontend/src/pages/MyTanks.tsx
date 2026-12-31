@@ -20,17 +20,20 @@ function TankCard({ tank, onRemove }: { tank: Fishtank; onRemove: (tank: Fishtan
   const { byId } = useCatalogue()
   const total = tank.fish.reduce((sum, entry) => sum + entry.count, 0)
   return (
-    <div className="group relative flex flex-col rounded-2xl bg-panel transition-colors hover:bg-surface-2">
-      <Link to={`/tanks/${tank.key}`} className="flex flex-1 flex-col p-5">
-        <div className="mb-4 flex h-28 items-center justify-center gap-2 overflow-hidden rounded-xl bg-water px-3">
+    <div className="group relative flex min-w-0 flex-col">
+      <Link to={`/tanks/${tank.key}`} className="flex flex-1 flex-col">
+        <div
+          className="mb-3 flex h-40 items-center justify-center gap-1 overflow-hidden rounded-xl px-3"
+          style={{ background: 'linear-gradient(180deg, var(--color-water-top), var(--color-water-bottom))' }}
+        >
           {tank.fish.slice(0, 5).map((entry) => {
             const fish = byId.get(entry.id)
             return fish ? <FishArt key={entry.id} fish={fish} className="w-12 shrink-0" /> : null
           })}
-          {tank.fish.length === 0 && <span className="text-sm text-muted">Empty</span>}
+          {tank.fish.length === 0 && <span className="text-sm text-ink/60">Empty</span>}
         </div>
         <div className="flex items-start justify-between gap-2">
-          <h2 className="truncate font-medium group-hover:text-brand-strong">{tankTitle(tank)}</h2>
+          <h2 className="truncate font-medium group-hover:text-brand">{tankTitle(tank)}</h2>
           {!tank.saved && <Badge tone="warn">Not saved</Badge>}
         </div>
         <p className="mt-1 empty:hidden">
@@ -41,7 +44,7 @@ function TankCard({ tank, onRemove }: { tank: Fishtank; onRemove: (tank: Fishtan
             ? 'No fish yet'
             : `${total} fish · ${tank.fish.map((entry) => (byId.get(entry.id) ? displayName(byId.get(entry.id)!) : entry.scientific_name)).join(', ')}`}
         </p>
-        <p className="mt-3 text-xs text-muted">
+        <p className="mt-1 text-xs text-muted">
           {tank.size.length} × {tank.size.width} × {tank.size.height} cm · changed {timeAgo(tank.updated_at)}
           {tank.expires_at && ` · expires in ${timeLeft(tank.expires_at)}`}
         </p>
@@ -50,7 +53,7 @@ function TankCard({ tank, onRemove }: { tank: Fishtank; onRemove: (tank: Fishtan
         type="button"
         onClick={() => onRemove(tank)}
         aria-label={`Remove ${tankTitle(tank)}`}
-        className="absolute top-3 right-3 size-8 rounded-full bg-surface text-lg leading-none text-muted opacity-0 transition group-hover:opacity-100 hover:text-danger focus:opacity-100"
+        className="absolute top-3 right-3 size-8 rounded-full bg-surface/80 text-lg leading-none text-muted opacity-0 transition group-hover:opacity-100 hover:text-danger focus:opacity-100"
       >
         ×
       </button>
@@ -90,10 +93,10 @@ export function MyTanks() {
   )
 
   return (
-    <div className="mx-auto max-w-[90rem] px-4 pt-3 pb-8 sm:px-8 md:pt-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl sm:text-[2.8rem] sm:leading-tight">My tanks</h1>
+          <h1 className="font-display text-4xl sm:text-5xl">My tanks</h1>
           <p className="mt-2 text-muted">{user ? 'Your saved tanks, latest change first.' : 'Tanks you built on this device.'}</p>
         </div>
         {buildButton}
@@ -106,7 +109,7 @@ export function MyTanks() {
         <div className="space-y-10">
           {visitor.length > 0 && (
             <section>
-              <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-panel px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <div className="mb-4 flex flex-col gap-3 rounded-xl bg-surface-2 px-5 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <p>
                   {visitor.length === 1 ? 'This tank is' : 'These tanks are'} not saved and expire a day after the last change.
                 </p>
@@ -116,7 +119,7 @@ export function MyTanks() {
                   </Button>
                 )}
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 {visitor.map((tank) => (
                   <TankCard key={tank.key} tank={tank} onRemove={setRemoving} />
                 ))}
@@ -125,7 +128,7 @@ export function MyTanks() {
           )}
 
           {user && saved.length > 0 && (
-            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <section className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {saved.map((tank) => (
                 <TankCard key={tank.key} tank={tank} onRemove={setRemoving} />
               ))}

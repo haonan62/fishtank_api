@@ -39,7 +39,7 @@ export function SchedulePanel({
   return (
     <section
       aria-label="Water change reminders"
-      className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3 text-sm ${due ? 'bg-warn-soft' : 'bg-panel'}`}
+      className={`mb-6 flex flex-wrap items-center justify-between gap-3 text-sm ${due ? 'rounded-xl bg-warn-soft px-4 py-3' : 'border-y border-line py-3'}`}
     >
       <p>
         {!schedule ? (

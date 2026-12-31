@@ -190,8 +190,8 @@ function previewOf(values: Values, fish: Fish | null): Fish {
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl bg-panel p-5 sm:p-6">
-      <h2 className="font-display text-xl">{title}</h2>
+    <section className="border-t border-line pt-5 pb-2">
+      <h2 className="font-display text-lg">{title}</h2>
       {description && <p className="mt-1 text-sm text-muted">{description}</p>}
       <div className="mt-5 grid gap-4 sm:grid-cols-2">{children}</div>
     </section>
@@ -355,7 +355,7 @@ export function AdminFishForm() {
         ← Back to the list
       </Link>
       <header className="mt-3 mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-4xl">{fish ? displayName(fish) : 'Add a fish'}</h1>
+        <h1 className="font-display text-3xl">{fish ? displayName(fish) : 'Add a fish'}</h1>
         {fish && (fish.retired ? <Badge>Retired</Badge> : <Badge tone="ok">In catalogue</Badge>)}
         {fish && <span className="text-sm text-muted">#{fish.id}</span>}
       </header>
@@ -464,8 +464,8 @@ export function AdminFishForm() {
           </div>
 
           {fish && (
-            <section className="rounded-2xl bg-panel p-5">
-              <h2 className="font-display text-xl">Lifecycle</h2>
+            <section className="border-t border-line pt-5">
+              <h2 className="font-display text-lg">Lifecycle</h2>
               <p className="mt-1 text-sm text-muted">
                 In {tanks} tank{tanks === 1 ? '' : 's'}.{' '}
                 {fish.retired ? 'Retired: out of the catalogue, tanks keep it.' : 'In the catalogue, anyone can add it.'}
@@ -494,8 +494,8 @@ export function AdminFishForm() {
           )}
 
           {fish && (
-            <section className="rounded-2xl bg-panel p-5">
-              <h2 className="font-display text-xl">History</h2>
+            <section className="border-t border-line pt-5">
+              <h2 className="font-display text-lg">History</h2>
               <div className="mt-1">
                 <ActivityList key={historyVersion} fishId={fish.id} compact />
               </div>

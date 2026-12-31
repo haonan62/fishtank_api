@@ -78,7 +78,7 @@ function EntryDialog({ entry, waterChange, onClose, onSave }: { entry: DiaryEntr
             value={draft.note}
             onChange={set('note')}
             placeholder="New plants, cleaned the filter, the tetras look pale…"
-            className="w-full rounded-lg border border-outline bg-transparent px-3 py-2 text-sm placeholder:text-muted focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none"
+            className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none"
           />
           {errors.note && <p className="mt-1.5 text-xs text-danger">{errors.note}</p>}
         </div>
@@ -271,13 +271,13 @@ export function TankDiary() {
   const entries = diary?.entries ?? []
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-3 pb-8 sm:px-6 md:pt-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <Link to={`/tanks/${tank.key}`} className="text-sm text-brand hover:underline">
         ← Back to the tank
       </Link>
       <header className="mt-2 mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-4xl break-words">Diary of {tank.name ?? 'your tank'}</h1>
+          <h1 className="font-display text-3xl break-words">Diary of {tank.name ?? 'your tank'}</h1>
           {diary && entries.length > 0 && (
             <p className="mt-1 text-sm text-muted">
               {lastChange ? `Last water change ${timeAgo(lastChange.logged_at)}, ${lastChange.water_change}%.` : 'No water change written down yet.'}
@@ -328,7 +328,7 @@ export function TankDiary() {
       ) : (
         <div className="space-y-6">
           {problems.length > 0 && (
-            <section className="rounded-2xl bg-warn-soft px-5 py-4 text-sm" aria-label="What needs attention">
+            <section className="rounded-xl bg-warn-soft px-5 py-4 text-sm" aria-label="What needs attention">
               <ul className="space-y-2">
                 {problems.map((row) => (
                   <li key={row.measure} className="flex gap-3">
@@ -343,7 +343,7 @@ export function TankDiary() {
           )}
 
           {measure && points.length > 0 && (
-            <section className="rounded-2xl bg-panel p-5" aria-label="Water over time">
+            <section className="border-t border-line pt-5" aria-label="Water over time">
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
                 {diary.water.map((row) => {
                   const info = MEASURES.find((candidate) => candidate.key === row.measure)!
@@ -353,7 +353,7 @@ export function TankDiary() {
                       type="button"
                       aria-pressed={row.measure === shown}
                       onClick={() => setSelected(row.measure)}
-                      className={`rounded-xl border px-3 py-2 text-left ${row.measure === shown ? 'border-brand bg-brand-soft' : 'border-line hover:bg-surface-2'}`}
+                      className={`rounded-lg px-3 py-2 text-left ${row.measure === shown ? 'bg-brand-soft' : 'hover:bg-surface-2'}`}
                     >
                       <span className="block text-xs text-muted">{info.label}</span>
                       <span className="block font-medium">{formatValue(info, row.value)}</span>
@@ -364,7 +364,7 @@ export function TankDiary() {
                   )
                 })}
               </div>
-              <h2 className="mt-6 font-display text-xl">
+              <h2 className="mt-6 font-display text-lg">
                 {measure.label}
                 {measure.unit && <span className="font-sans text-sm text-muted"> in {measure.unit}</span>}
               </h2>
@@ -389,7 +389,7 @@ export function TankDiary() {
             </section>
           )}
 
-          <section className="rounded-2xl bg-panel px-5 py-2" aria-label="Entries">
+          <section className="border-y border-line" aria-label="Entries">
             <ol className="divide-y divide-line">
               {(showAll ? entries : entries.slice(0, ENTRIES_SHOWN)).map((entry) => (
                 <EntryRow key={entry.id} entry={entry} onEdit={() => setEditing(entry)} onRemove={() => setRemoving(entry)} />

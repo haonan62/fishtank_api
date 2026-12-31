@@ -86,7 +86,7 @@ export function FishDetail({ fish, actions = true }: { fish: Fish; actions?: boo
           {fish.retired && <Badge tone="neutral">Retired</Badge>}
           <Badge>{fish.family_name}</Badge>
         </div>
-        <h2 className="font-display text-4xl leading-tight">{displayName(fish)}</h2>
+        <h2 className="font-display text-3xl leading-tight">{displayName(fish)}</h2>
         {fish.common_name && <p className="text-muted italic">{fish.scientific_name}</p>}
       </header>
 

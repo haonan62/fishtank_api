@@ -69,9 +69,9 @@ export function FishPictures({ fish, onChange }: { fish: Fish; onChange: (fish: 
   const url = values.url.trim()
 
   return (
-    <section className="rounded-2xl bg-panel p-5 sm:p-6">
+    <section className="border-t border-line pt-5 pb-2">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-xl">Pictures</h2>
+        <h2 className="font-display text-lg">Pictures</h2>
         <span className="text-sm text-muted">{fish.pictures.length || 'None yet'}</span>
       </div>
       <p className="mt-1 text-sm text-muted">The first picture is the one the catalogue shows. Every picture is shown with its credit.</p>

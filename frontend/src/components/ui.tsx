@@ -5,18 +5,18 @@ type ButtonSize = 'sm' | 'md'
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-strong',
-  secondary: 'bg-brand-soft text-ink hover:brightness-95',
-  ghost: 'text-brand hover:bg-surface-2',
-  danger: 'bg-danger text-on-danger hover:opacity-90',
+  secondary: 'border border-line bg-surface text-ink hover:bg-surface-2',
+  ghost: 'text-ink hover:bg-surface-2',
+  danger: 'bg-danger text-white hover:opacity-90',
 }
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-4 text-sm gap-1.5',
-  md: 'h-11 px-6 text-sm gap-2',
+  sm: 'h-8 px-3 text-sm gap-1.5',
+  md: 'h-10 px-4 text-sm gap-2',
 }
 
 export function buttonClasses(variant: ButtonVariant = 'primary', size: ButtonSize = 'md') {
-  return `inline-flex items-center justify-center rounded-full font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]}`
+  return `inline-flex items-center justify-center rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]}`
 }
 
 export function Button({
@@ -52,18 +52,11 @@ const BADGE_TONES: Record<BadgeTone, string> = {
   danger: 'bg-danger-soft text-danger',
 }
 
-// one of a few choices to press, for filters and presets
-export function chipClasses(selected: boolean) {
-  return `h-9 rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap transition-colors ${
-    selected ? 'border-transparent bg-brand-soft text-ink' : 'border-line text-muted hover:bg-surface-2 hover:text-ink'
-  }`
-}
-
 export function Badge({ tone = 'neutral', children, title }: { tone?: BadgeTone; children: ReactNode; title?: string }) {
   return (
     <span
       title={title}
-      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap ${BADGE_TONES[tone]}`}
+      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ${BADGE_TONES[tone]}`}
     >
       {children}
     </span>
@@ -89,8 +82,8 @@ export function LoadingBlock({ label = 'Loading…' }: { label?: string }) {
 
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl bg-panel px-6 py-16 text-center">
-      <p className="font-display text-2xl">{title}</p>
+    <div className="flex flex-col items-center px-6 py-14 text-center">
+      <p className="font-display text-xl">{title}</p>
       {children && <div className="mt-2 max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -158,7 +151,7 @@ export function Modal({
   if (!open) return null
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-4 sm:items-center"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-black/30 p-4 sm:items-center"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div
@@ -166,17 +159,17 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`animate-rise-in w-full ${width} rounded-[1.75rem] bg-surface p-6 shadow-[var(--shadow-pop)]`}
+        className={`animate-rise-in w-full ${width} rounded-2xl bg-surface p-6 shadow-[var(--shadow-pop)]`}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="font-display text-2xl">
+          <h2 id={titleId} className="font-display text-xl">
             {title}
           </h2>
           <button
             type="button"
             data-close
             onClick={onClose}
-            className="-m-1 size-9 shrink-0 rounded-full text-xl leading-none text-muted hover:bg-surface-2 hover:text-ink"
+            className="-m-1 size-8 rounded-md text-xl leading-none text-muted hover:bg-surface-2 hover:text-ink"
             aria-label="Close"
           >
             ×
@@ -222,12 +215,17 @@ export function ConfirmDialog({
   )
 }
 
-// shorter and lighter, for a filter that stands in a row with chips
-export const filterFieldClasses =
-  'h-9 w-full rounded-lg border border-line bg-transparent px-3 text-sm text-ink placeholder:text-muted hover:bg-surface-2 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand'
-
 export const inputClasses =
-  'h-11 w-full rounded-lg border border-outline bg-transparent px-3 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger'
+  'h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/20'
+
+// Buttons to pick one of a few, or none
+export function chipClasses(selected: boolean) {
+  return `h-8 rounded-lg px-3 text-sm transition-colors ${selected ? 'bg-brand-soft font-medium text-brand-strong' : 'text-muted hover:bg-surface-2 hover:text-ink'}`
+}
+
+// Filters show as quiet text until they are used
+export const filterClasses =
+  'h-9 rounded-lg bg-surface-2 px-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-brand'
 
 export function TextField({
   label,
@@ -273,8 +271,8 @@ export function RangeBar({
   const position = (value: number) => `${((value - scale[0]) / (scale[1] - scale[0])) * 100}%`
   const width = (low: number, high: number) => `max(6px, ${((high - low) / (scale[1] - scale[0])) * 100}%)`
   return (
-    <div className="relative h-1.5 rounded-full bg-ink/10" aria-hidden>
-      <div className="absolute inset-y-0 rounded-full bg-brand" style={{ left: position(min), width: width(min, max) }} />
+    <div className="relative h-1 rounded-full bg-surface-2" aria-hidden>
+      <div className="absolute inset-y-0 rounded-full bg-brand/35" style={{ left: position(min), width: width(min, max) }} />
       {highlight && (
         <div
           className="absolute inset-y-0 rounded-full bg-brand"

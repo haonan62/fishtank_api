@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 
 import type { Fish, OtherSpecies } from '../api/types'
 import { displayName, tankLevel, type TankLevel } from '../lib/fish'
-import { AquariumScene } from './AquariumScene'
 import { FishArt } from './FishArt'
 import { SpeciesArt } from './SpeciesArt'
 
@@ -20,7 +19,7 @@ export interface AquariumSpecies {
 const LEVEL_BANDS: Record<TankLevel, [number, number]> = {
   top: [0.08, 0.3],
   middle: [0.34, 0.58],
-  bottom: [0.62, 0.78],
+  bottom: [0.62, 0.8],
 }
 // a tank of hundreds of fish would be a blur, a few of each species give the picture
 const MAX_DRAWN_PER_SPECIES = 4
@@ -87,9 +86,19 @@ export function Aquarium({
             ? `A tank with ${named.join(', ')}`
             : 'An empty tank'
       }
-      className={`relative overflow-hidden rounded-[1.75rem] bg-water ${className}`}
+      className={`relative overflow-hidden rounded-2xl ${className}`}
+      style={{ background: 'linear-gradient(180deg, var(--color-water-top) 0%, var(--color-water-bottom) 100%)' }}
     >
-      <AquariumScene />
+      {/* plants */}
+      <svg className="pointer-events-none absolute bottom-[10%] left-[6%] h-[45%] text-[hsl(165_28%_42%)] opacity-60" viewBox="0 0 40 120" aria-hidden>
+        <path d="M20 120 C10 90 30 70 18 40 C12 25 22 10 20 0" stroke="currentColor" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M22 120 C30 95 14 80 28 55" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
+      </svg>
+      <svg className="pointer-events-none absolute right-[8%] bottom-[10%] h-[35%] text-[hsl(165_28%_42%)] opacity-60" viewBox="0 0 40 120" aria-hidden>
+        <path d="M14 120 C4 90 24 64 12 30 M24 120 C34 92 20 70 32 44" stroke="currentColor" strokeWidth="5" fill="none" strokeLinecap="round" />
+      </svg>
+      {/* sand */}
+      <div className="absolute inset-x-0 bottom-0 h-[12%] bg-sand" />
       {standing.map(({ species, index, seed }) => {
         const floating = species.position === 'floating'
         const size = Math.max(species.kind === 'plant' ? 34 : 22, width * SPECIES_WIDTHS[species.kind])
@@ -107,7 +116,7 @@ export function Aquarium({
         )
       })}
       {/* bubbles */}
-      {[0.15, 0.55, 0.82].map((left, index) => (
+      {[0.15, 0.82].map((left, index) => (
         <span
           key={left}
           className="animate-bubble absolute bottom-[12%] size-2 rounded-full border border-white/70 bg-white/20"

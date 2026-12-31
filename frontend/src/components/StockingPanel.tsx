@@ -27,8 +27,9 @@ function WarningRow({
 }) {
   const missing = warning.kind === 'group' ? warning.minimum - warning.count : 0
   return (
-    <li className={`rounded-xl px-4 py-3 ${warning.kind === 'overstocked' ? 'bg-danger-soft' : 'bg-tip text-on-tip'}`}>
-      <div className="text-sm">
+    <li className="flex gap-3 py-2">
+      <span aria-hidden className={`mt-1.5 size-1.5 shrink-0 rounded-full ${warning.kind === 'overstocked' ? 'bg-danger' : 'bg-warn'}`} />
+      <div className="min-w-0 flex-1 text-sm">
         {warning.kind === 'group' && fish ? (
           <p>
             <strong className="font-medium">{displayName(fish)}</strong> is a schooling fish. Keep at least {warning.minimum} together,
@@ -80,9 +81,9 @@ export function StockingPanel({
   const width = `${Math.min(stocking.share, BAR_MAX_SHARE) / BAR_MAX_SHARE * 100}%`
 
   return (
-    <section className="rounded-2xl bg-panel p-5" aria-labelledby="stocking-title">
+    <section className="border-t border-line pt-5" aria-labelledby="stocking-title">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="stocking-title" className="font-display text-xl">
+        <h2 id="stocking-title" className="font-display text-lg">
           Stocking
         </h2>
         <span className={`text-sm font-medium ${level.text}`}>
@@ -92,7 +93,7 @@ export function StockingPanel({
       </div>
 
       <div
-        className="relative mt-4 h-1.5 rounded-full bg-ink/10"
+        className="relative mt-4 h-1 rounded-full bg-surface-2"
         role="meter"
         aria-label="How full the tank is"
         aria-valuemin={0}
@@ -101,8 +102,7 @@ export function StockingPanel({
         aria-valuetext={`${level.label}, ${percent}% of a comfortable stocking`}
       >
         <div className={`absolute inset-y-0 left-0 rounded-full transition-[width] ${level.bar}`} style={{ width }} />
-        {/* the 80% and 100% marks */}
-        <span className="absolute -inset-y-1 w-px bg-ink/25" style={{ left: `${(0.8 / BAR_MAX_SHARE) * 100}%` }} aria-hidden />
+        {/* the 100% mark */}
         <span className="absolute -inset-y-1 w-0.5 bg-ink/50" style={{ left: `${(1 / BAR_MAX_SHARE) * 100}%` }} aria-hidden />
       </div>
 
@@ -118,7 +118,7 @@ export function StockingPanel({
       )}
 
       {warnings.length > 0 && (
-        <ul className="mt-4 space-y-2" aria-label="Advice for this tank">
+        <ul className="mt-2" aria-label="Advice for this tank">
           {warnings.map((warning) => (
             <WarningRow
               key={`${warning.kind}-${'fish_id' in warning ? warning.fish_id : ''}`}
